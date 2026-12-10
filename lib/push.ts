@@ -32,7 +32,7 @@ export async function enablePush(userId: string): Promise<PushState> {
   const j = sub.toJSON();
   const { error } = await supabase().from('push_subscriptions').upsert(
     { user_id: userId, endpoint: sub.endpoint, p256dh: j.keys?.p256dh ?? '', auth: j.keys?.auth ?? '' },
-    { onConflict: 'endpoint', ignoreDuplicates: true },
+    { onConflict: 'endpoint' },
   );
   if (error) throw new Error(error.message);
   return 'on';

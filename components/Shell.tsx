@@ -56,15 +56,47 @@ export default function Shell({ profile, children, wide, flush, bare, notabs }: 
         ]
       : [];
 
+  const dkLinks =
+    profile.role === 'customer'
+      ? [
+          { href: '/orders', label: 'Home', on: path === '/orders' },
+          { href: '/food', label: 'Food', on: path.startsWith('/food') },
+          { href: '/shopping', label: 'Shopping', on: path.startsWith('/shopping') },
+          { href: '/discover', label: 'Restaurants', on: path.startsWith('/discover') || path.startsWith('/restaurant') },
+          { href: '/my-orders', label: 'Orders', on: path.startsWith('/my-orders') || path.startsWith('/track') },
+          { href: '/account', label: 'Profile', on: path.startsWith('/account') },
+        ]
+      : profile.role === 'rider'
+      ? [
+          { href: '/rider', label: 'Jobs', on: path === '/rider' },
+          { href: '/rider/rewards', label: 'Rewards', on: path.startsWith('/rider/rewards') },
+          { href: '/account', label: 'Profile', on: path.startsWith('/account') },
+        ]
+      : [];
+
   return (
     <>
+      {!isDispatcher && (
+        <header className="dk-top">
+          <Logo ink />
+          <nav className="dk-nav" aria-label="Main">
+            {dkLinks.map((l) => (
+              <Link key={l.href} href={l.href} className={l.on ? 'on' : ''} aria-current={l.on ? 'page' : undefined}>{l.label}</Link>
+            ))}
+          </nav>
+          <span className="dk-right">
+            {profile.role === 'customer' && <Link href="/request?loc=pickup" className="dk-loc">Kitale, Kenya</Link>}
+            <Link href="/account" className="avatar" aria-label="Account">{initial}</Link>
+          </span>
+        </header>
+      )}
       {!bare && (
-      <header className="topbar">
+      <header className={isDispatcher ? 'topbar' : 'topbar dk-hide'}>
         <Logo />
         {isDispatcher ? (
           <nav className="topnav" aria-label="Main">
-            <Link href="/dispatch">Dispatch</Link>
-            <Link href="/account">Account</Link>
+            <Link href="/dispatch" className={path.startsWith('/dispatch') ? 'on' : ''}>Dispatch</Link>
+            <Link href="/account" className={path.startsWith('/account') ? 'on' : ''}>Account</Link>
             <button type="button" className="linkbtn" onClick={signOut}>Sign out</button>
           </nav>
         ) : (

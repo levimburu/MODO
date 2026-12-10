@@ -115,6 +115,7 @@ export default function OrdersPage() {
         <section className="gv-body">
           {error && <p className="error" role="alert">{error}</p>}
 
+          <div className="gv-main">
           {active.map((o) => (
             <Link key={o.id} href={`/track/${o.id}`} className="live hm-live">
               <div className="row between nowrap">
@@ -164,6 +165,9 @@ export default function OrdersPage() {
             </>
           )}
 
+          </div>
+
+          <div className="gv-side">
           {places.length > 0 && (
             <>
               <h2 className="gv-h">{first}, your recent places</h2>
@@ -212,6 +216,7 @@ export default function OrdersPage() {
               </div>
             );
           })}
+          </div>
         </section>
       </div>
     </Shell>
