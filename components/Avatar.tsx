@@ -9,13 +9,16 @@ export function colorFor(name: string) {
   return COLORS[h % COLORS.length];
 }
 
+import { useState } from 'react';
+
 export default function RestAvatar({ name, size = 64, logoUrl }: { name: string; size?: number; logoUrl?: string | null }) {
+  const [bad, setBad] = useState(false);
   const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const c = colorFor(name);
   return (
     <span className="rest-logo" style={{ width: size, height: size, borderRadius: size * 0.24 }} role="img" aria-label={`${name} logo`}>
-      {logoUrl ? (
-        <img src={logoUrl} alt="" style={{ width: '82%', height: '82%', objectFit: 'contain' }} />
+      {logoUrl && !bad ? (
+        <img src={logoUrl} alt="" onError={() => setBad(true)} style={{ width: '82%', height: '82%', objectFit: 'contain' }} />
       ) : (
         <>
           <span className="rl-mark" style={{ width: size * 0.5, height: size * 0.5, background: c, fontSize: size * 0.2 }}>{initials}</span>

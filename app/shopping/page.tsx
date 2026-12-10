@@ -10,6 +10,7 @@ import { RIBack } from '@/components/RowIcons';
 import { STORES } from '@/lib/stores';
 import { GROCERY_CATEGORIES } from '@/lib/groceryCatalog';
 import { STORE_TIME, STORE_FEE_FROM } from '@/lib/stores';
+import { brandStyle } from '@/lib/stores';
 import { useProfile } from '@/lib/useProfile';
 
 const CHIPS: { key: string; label: string }[] = [
@@ -51,14 +52,14 @@ export default function ShoppingPage() {
 
         <div className="gs-stores">
           {shown.map((s) => (
-            <Link key={s.slug} href={`/shopping/${s.slug}`} className="gs-store">
+            <Link key={s.slug} href={`/shopping/${s.slug}`} className="gs-store" style={brandStyle(s.color)}>
               <span className="gs-banner" aria-hidden="true">
                 <span className="gs-banner-art"><GroceryArt k="produce" /></span>
                 <span className="gs-banner-art"><GroceryArt k="bakery" /></span>
                 <span className="gs-banner-art"><GroceryArt k="dairy" /></span>
                 <span className="gs-sample">Sample range</span>
               </span>
-              <span className="gs-logo"><RestAvatar name={s.name} size={46} /></span>
+              <span className="gs-logo"><RestAvatar name={s.name} size={46} logoUrl={s.logo} /></span>
               <span className="gs-info">
                 <b>{s.name}</b>
                 <small>{STORE_TIME} · From KES {STORE_FEE_FROM} · A rider shops for you</small>

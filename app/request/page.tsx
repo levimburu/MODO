@@ -96,6 +96,8 @@ export default function RequestPage() {
       const b = (q.get('budget') || '').replace(/[^0-9]/g, '').slice(0, 5);
       if (l) setList(l);
       if (b) setBudget(b);
+      const sb = q.get('sub');
+      if (sb === 'call' || sb === 'similar' || sb === 'skip') setSubst(sb);
     }
     const t = q.get('type') as ItemType | null;
     if (t && t in ITEM_LABEL) setItem(t);

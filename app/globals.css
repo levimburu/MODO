@@ -896,3 +896,49 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .gs-hero { margin: 0 -14px; padding: 14px 14px 36px; }
 .gs-rail { margin: 0 -14px; padding: 2px 14px 6px; }
 .gs-rail { scroll-padding-left: 14px; }
+.ct-top { display: flex; align-items: center; justify-content: center; position: relative; padding: 12px 0; }
+.ct-top h1 { margin: 0; font-size: 17px; font-weight: 800; }
+.ct-back { position: absolute; left: 0; background: #f1f5f9; box-shadow: none; }
+.ct-head { display: flex; justify-content: space-between; align-items: flex-start; margin: 10px 0 14px; }
+.ct-head h2 { margin: 0 0 6px; font-size: 24px; font-weight: 800; }
+.ct-head p { margin: 0; font-weight: 700; font-size: 15px; }
+.ct-clear { background: #f1f5f9; box-shadow: none; width: 42px; height: 42px; }
+.ct-info { display: grid; gap: 3px; background: #fff4ec; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45; color: #475569; }
+.ct-info b { color: #0B1220; font-size: 14.5px; }
+.ct-pref { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; background: transparent; padding: 14px 2px; margin: 14px 0 6px; font: inherit; cursor: pointer; color: #0B1220; }
+.ct-pref span { flex: 1; display: grid; gap: 2px; }
+.ct-pref b { font-size: 15.5px; }
+.ct-pref small { color: #64748b; font-size: 13.5px; }
+.ct-lines { list-style: none; margin: 0; padding: 0; display: grid; }
+.ct-lines li { display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; }
+.ct-img { width: 62px; height: 62px; border-radius: 14px; background: #f1f5f9; padding: 6px; display: block; }
+.ct-mid { display: grid; gap: 3px; }
+.ct-mid b { font-size: 15px; line-height: 1.25; }
+.ct-mid small { color: #64748b; font-size: 12.5px; }
+.ct-mid em { font-style: normal; font-weight: 800; font-size: 15px; }
+.ct-qty { display: inline-flex; align-items: center; background: #f1f5f9; border-radius: 999px; height: 38px; padding: 0 2px; }
+.ct-qty button { width: 34px; height: 34px; border: 0; background: transparent; border-radius: 50%; font-size: 20px; color: #0B1220; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.ct-qty b { min-width: 16px; text-align: center; font-size: 14.5px; }
+.ct-more { display: block; width: fit-content; margin: 6px 0 4px auto; padding: 12px 20px; border-radius: 999px; background: #f1f5f9; color: #334155; font-weight: 700; text-decoration: none; }
+.ct-sum { display: grid; gap: 8px; margin: 18px 0 0; padding: 14px 0; border-top: 1px solid #e2e8f0; font-size: 14.5px; }
+.ct-sum div { display: flex; justify-content: space-between; color: #475569; }
+.ct-sum b { color: #0B1220; }
+.ct-bar { display: flex; align-items: center; gap: 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+.ct-total { display: grid; line-height: 1.2; }
+.ct-total b { font-size: 17px; }
+.ct-total small { color: #64748b; font-size: 12px; }
+.ct-bar button { flex: 1; justify-content: center; }
+.ct-bar .gs-bar-t { text-align: center; flex: none; }
+.ct-empty { text-align: center; padding: 40px 10px; }
+.ct-empty h2 { margin: 0 0 8px; font-size: 20px; }
+.ct-empty p { color: #64748b; margin: 0 0 18px; }
+.gs-bar-p { display: none; }
+/* store brand colours: set per store via --gs-c / --gs-c2 */
+.gs-hero { background: linear-gradient(160deg, var(--gs-c2, #F97316), var(--gs-c, #EA580C)); }
+.gs-banner { background: linear-gradient(135deg, color-mix(in srgb, var(--gs-c, #F97316) 12%, #fff), color-mix(in srgb, var(--gs-c, #F97316) 28%, #fff)); }
+.gs-add { color: var(--gs-c, #EA580C); }
+.gs-qty, .gs-bar button { background: var(--gs-c, #EA580C); }
+.gs-bar button { box-shadow: 0 4px 14px color-mix(in srgb, var(--gs-c, #EA580C) 40%, transparent); }
+.gs-bar button:disabled { background: #94a3b8; }
+.gs-own { background: color-mix(in srgb, var(--gs-c, #F97316) 12%, #fff); color: var(--gs-c, #c2410c); }
+.ct-info { background: color-mix(in srgb, var(--gs-c, #F97316) 8%, #fff); }

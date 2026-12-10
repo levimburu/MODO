@@ -1,3 +1,4 @@
+import type React from 'react';
 import { KITALE_CENTER, Place } from '@/lib/places';
 
 // Supermarkets in Kitale where a MODO rider can shop for a customer.
@@ -7,10 +8,14 @@ export interface Store {
   slug: string;
   name: string;
   place: Place;
+  // Brand colours for the store's pages (deep, light). Only Quickmart's is known so far.
+  color?: [string, string];
+  // Logo file in /public/stores. Drop the file in and it shows; until then a monogram is used.
+  logo?: string;
 }
 
 export const STORES: Store[] = [
-  { slug: 'quickmart', name: 'Quickmart', place: { label: 'Quickmart Kitale', ...KITALE_CENTER } },
+  { slug: 'quickmart', name: 'Quickmart', place: { label: 'Quickmart Kitale', ...KITALE_CENTER }, color: ['#B3000F', '#D9111F'], logo: '/stores/quickmart.png' },
   { slug: 'transmart', name: 'Transmart', place: { label: 'Transmart Kitale', ...KITALE_CENTER } },
   { slug: 'khetias', name: 'Khetias', place: { label: 'Khetias Kitale', ...KITALE_CENTER } },
 ];
@@ -21,3 +26,6 @@ export const storeBySlug = (slug: string | null) => STORES.find((s) => s.slug ==
 export const STORE_TIME = '30-45 min';
 export const STORE_FEE_FROM = 150;
 export const STORE_TAGLINE = 'A rider shops for you';
+
+export const brandStyle = (c?: [string, string]) =>
+  c ? ({ '--gs-c': c[0], '--gs-c2': c[1] } as React.CSSProperties) : undefined;

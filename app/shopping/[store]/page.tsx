@@ -11,7 +11,9 @@ import { RIBack, RIChevron } from '@/components/RowIcons';
 import { storeBySlug, STORE_TIME, STORE_FEE_FROM, STORE_TAGLINE } from '@/lib/stores';
 import { GROCERY_CATEGORIES, GroceryProduct, GroceryArtKey } from '@/lib/groceryCatalog';
 import { SHOP_MAX, SHOP_MIN } from '@/lib/fee';
+import { brandStyle } from '@/lib/stores';
 import { useProfile } from '@/lib/useProfile';
+import { loadCart, saveCart } from '@/lib/shopCart';
 
 const ALL = GROCERY_CATEGORIES.flatMap((c) => c.products.map((p) => ({ ...p, art: c.art })));
 const POPULAR_IDS = ['d2', 'p1', 'b1', 'p2', 'd3', 'f1', 'w1', 'p4'];
@@ -46,9 +48,20 @@ export default function StorePage() {
   const store = storeBySlug(params?.store ?? null);
   const { profile, error } = useProfile(['customer']);
   const [cart, setCart] = useState<Cart>({});
+  const [loaded, setLoaded] = useState(false);
   const [q, setQ] = useState('');
   const [stuck, setStuck] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const c = loadCart();
+    if (c && c.store === params?.store) setCart(c.items);
+    setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (loaded && params?.store) saveCart({ store: params.store, items: cart, sub: loadCart()?.sub ?? 'call' });
+  }, [cart, loaded, params?.store]);
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 150);
@@ -75,10 +88,7 @@ export default function StorePage() {
   });
 
   function checkout() {
-    if (!store || count === 0 || over) return;
-    const list = lines.map((l) => `${l.n} × ${l.p.name}`).join('\n');
-    const qs = new URLSearchParams({ mode: 'shop', store: store.slug, list, budget: String(budget) });
-    router.push(`/request?${qs.toString()}`);
+    if (count > 0) router.push('/shopping/cart');
   }
 
   if (error) return <main className="page"><p className="error">{error}</p></main>;
@@ -90,7 +100,7 @@ export default function StorePage() {
 
   return (
     <Shell profile={profile} bare notabs>
-      <div className={`gs gs-store-page${count > 0 ? ' has-bar' : ''}`}>
+      <div className={`gs gs-store-page${count > 0 ? ' has-bar' : ''}`} style={brandStyle(store.color)}>
         <div className={`gs-sticky${stuck ? ' on' : ''}`} aria-hidden={!stuck}>
           <Link href="/shopping" className="gs-circle" aria-label="Back" tabIndex={stuck ? 0 : -1}><RIBack /></Link>
           <span className="gs-sticky-t"><b>{store.name}</b><small>{STORE_TIME} · From KES {STORE_FEE_FROM}</small></span>
@@ -102,7 +112,7 @@ export default function StorePage() {
         <div className="gs-hero" ref={hero}>
           <Link href="/shopping" className="gs-circle gs-back" aria-label="Back"><RIBack /></Link>
           <div className="gs-hero-row">
-            <span className="gs-hero-logo"><RestAvatar name={store.name} size={84} /></span>
+            <span className="gs-hero-logo"><RestAvatar name={store.name} size={84} logoUrl={store.logo} /></span>
             <span className="gs-hero-t">
               <h1>{store.name}</h1>
               <small>{STORE_TAGLINE}</small>
@@ -174,9 +184,9 @@ export default function StorePage() {
 
         {count > 0 && (
           <div className="gs-bar">
-            <button type="button" onClick={checkout} disabled={over}>
+            <button type="button" onClick={checkout}>
               <span className="gs-bar-n">{count}</span>
-              <span className="gs-bar-t">{over ? `Over KES ${SHOP_MAX.toLocaleString()} limit` : 'View basket'}</span>
+              <span className="gs-bar-t">View cart</span>
               <span className="gs-bar-p">KSh {estimate.toLocaleString()}</span>
             </button>
           </div>
