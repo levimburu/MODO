@@ -55,7 +55,7 @@ export default function ShoppingPage() {
             <Link key={s.slug} href={`/shopping/${s.slug}`} className="gs-store" style={brandStyle(s.color)}>
               <span className="gs-banner" aria-hidden="true">
                 {s.banner
-                  ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="gs-banner-img" src={s.banner} alt="" />
+                  ? /* eslint-disable-next-line @next/next/no-img-element */ <img className={`gs-banner-img${s.bannerFit === 'contain' ? ' contain' : ''}`} src={s.banner} alt="" />
                   : (
                     <>
                       <span className="gs-banner-art"><GroceryArt k="produce" /></span>

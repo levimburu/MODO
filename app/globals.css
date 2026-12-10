@@ -971,3 +971,4 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .gs-rail::-webkit-scrollbar, .gs-cats::-webkit-scrollbar { display: none; }
 .gs-hero-t h1 { font-size: 33px; }
 .gs-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gs-banner-img.contain { object-fit: contain; background: #fff; padding: 6px 0; }
