@@ -1,51 +1,84 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
+import { IconBox, IconHome, IconPlus, IconUser } from '@/components/Icons';
 
-export function Logo() {
+export function Logo({ ink }: { ink?: boolean }) {
   return (
-    <Link href="/" className="logo" aria-label="MODO home">
+    <Link href="/" className={ink ? 'logo ink' : 'logo'} aria-label="MODO home">
       MODO<span>.</span>
     </Link>
   );
 }
 
-export default function Shell({ profile, children, wide }: { profile: Profile; children: React.ReactNode; wide?: boolean }) {
+interface ShellProps {
+  profile: Profile;
+  children: React.ReactNode;
+  wide?: boolean;
+  flush?: boolean;
+}
+
+export default function Shell({ profile, children, wide, flush }: ShellProps) {
   const router = useRouter();
-  const links =
-    profile.role === 'customer'
-      ? [
-          { href: '/request', label: 'New delivery' },
-          { href: '/orders', label: 'My orders' },
-        ]
-      : profile.role === 'rider'
-      ? [{ href: '/rider', label: 'Jobs' }]
-      : [{ href: '/dispatch', label: 'Dispatch' }];
+  const path = usePathname();
+  const isDispatcher = profile.role === 'dispatcher';
+  const initial = (profile.full_name ?? 'M').trim().charAt(0).toUpperCase();
 
   async function signOut() {
     await supabase().auth.signOut();
     router.replace('/login');
   }
 
+  const tabs =
+    profile.role === 'customer'
+      ? [
+          { href: '/orders', label: 'Home', icon: <IconHome size={24} />, on: path === '/orders' || path.startsWith('/track') },
+          { href: '/request', label: 'Request', icon: <IconPlus size={24} color="#0B1220" />, on: path === '/request', fab: true },
+          { href: '/account', label: 'Account', icon: <IconUser size={24} />, on: path === '/account' },
+        ]
+      : profile.role === 'rider'
+      ? [
+          { href: '/rider', label: 'Jobs', icon: <IconBox size={24} />, on: path === '/rider' },
+          { href: '/account', label: 'Account', icon: <IconUser size={24} />, on: path === '/account' },
+        ]
+      : [];
+
   return (
     <>
       <header className="topbar">
         <Logo />
-        <nav className="topnav" aria-label="Main">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href}>
-              {l.label}
+        {isDispatcher ? (
+          <nav className="topnav" aria-label="Main">
+            <Link href="/dispatch">Dispatch</Link>
+            <Link href="/account">Account</Link>
+            <button type="button" className="linkbtn" onClick={signOut}>Sign out</button>
+          </nav>
+        ) : (
+          <Link href="/account" className="avatar" aria-label="Account">{initial}</Link>
+        )}
+      </header>
+      <main className={['page', wide ? 'wide' : '', flush ? 'flush' : '', tabs.length ? 'withtabs' : ''].join(' ').trim()}>
+        {!flush && !wide && (
+          <>
+            <div className="glow" aria-hidden="true" />
+            <div className="glow two" aria-hidden="true" />
+          </>
+        )}
+        {children}
+      </main>
+      {tabs.length > 0 && (
+        <nav className="tabbar" aria-label="Main">
+          {tabs.map((t) => (
+            <Link key={t.href} href={t.href} className={['tab', t.on ? 'on' : '', t.fab ? 'fab' : ''].join(' ').trim()} aria-current={t.on ? 'page' : undefined}>
+              {t.fab ? <span className="fabdot">{t.icon}</span> : t.icon}
+              <span className="l">{t.label}</span>
             </Link>
           ))}
-          <button type="button" className="linkbtn" onClick={signOut}>
-            Sign out
-          </button>
         </nav>
-      </header>
-      <main className={wide ? 'page wide' : 'page'}>{children}</main>
+      )}
     </>
   );
 }

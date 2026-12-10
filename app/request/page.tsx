@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
@@ -9,6 +9,7 @@ import { distanceKm, estimateFee } from '@/lib/fee';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
+import { ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 import type { Pin } from '@/components/MapInner';
 
 type Target = 'pickup' | 'drop';
@@ -24,6 +25,21 @@ export default function RequestPage() {
   const [payment, setPayment] = useState<'cash' | 'mpesa'>('mpesa');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Pre-fill from "Repeat" and from the type tiles on the home screen.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const t = q.get('type') as ItemType | null;
+    if (t && t in ITEM_LABEL) setItem(t);
+    const pl = q.get('pl');
+    const dl = q.get('dl');
+    const pa = Number(q.get('pa'));
+    const pg = Number(q.get('pg'));
+    const da = Number(q.get('da'));
+    const dg = Number(q.get('dg'));
+    if (pl && Number.isFinite(pa) && Number.isFinite(pg) && q.get('pa') && q.get('pg')) setPickup({ label: pl, lat: pa, lng: pg });
+    if (dl && Number.isFinite(da) && Number.isFinite(dg) && q.get('da') && q.get('dg')) setDrop({ label: dl, lat: da, lng: dg });
+  }, []);
 
   const pins = useMemo<Pin[]>(() => {
     const out: Pin[] = [];
@@ -85,51 +101,60 @@ export default function RequestPage() {
     </select>
   );
 
+  const types = Object.keys(ITEM_LABEL) as ItemType[];
+
   return (
     <Shell profile={profile}>
       <h1>Where should we deliver?</h1>
       <form onSubmit={submit}>
         <div className="card">
-          <label htmlFor="pickup">Pickup</label>
+          <label htmlFor="pickup" style={{ marginTop: 0 }}>Pickup</label>
           {placeSelect(pickup, setPickup, 'pickup')}
           <label htmlFor="drop">Drop-off</label>
           {placeSelect(drop, setDrop, 'drop')}
-          <div className="row" style={{ margin: '14px 0 10px' }}>
-            <span className="muted">Tap the map to set:</span>
+          <div className="row nowrap" style={{ margin: '14px 0 10px' }}>
+            <span className="muted grow">Set on map:</span>
             <button type="button" className={target === 'pickup' ? 'btn small dark' : 'btn small'} onClick={() => setTarget('pickup')}>Pickup</button>
-            <button type="button" className={target === 'drop' ? 'btn small dark' : 'btn small'} onClick={() => setTarget('drop')}>Drop-off</button>
+            <button type="button" className={target === 'drop' ? 'btn small primary' : 'btn small'} onClick={() => setTarget('drop')}>Drop-off</button>
           </div>
-          <Map pins={pins} line={pickup && drop ? [[pickup.lat, pickup.lng], [drop.lat, drop.lng]] : undefined} onPick={pickFromMap} height={300} />
+          <div className="mapwrap round">
+            <Map pins={pins} line={pickup && drop ? [[pickup.lat, pickup.lng], [drop.lat, drop.lng]] : undefined} onPick={pickFromMap} height={280} />
+          </div>
         </div>
 
         <div className="card">
-          <label htmlFor="item">What are we sending?</label>
-          <select id="item" value={item} onChange={(e) => setItem(e.target.value as ItemType)}>
-            {(Object.keys(ITEM_LABEL) as ItemType[]).map((k) => (
-              <option key={k} value={k}>{ITEM_LABEL[k]}</option>
-            ))}
-          </select>
+          <h3>What are we sending?</h3>
+          <div className="tiles" role="radiogroup" aria-label="Item type">
+            {types.map((k) => {
+              const Icon = ITEM_ICON[k];
+              return (
+                <button key={k} type="button" role="radio" aria-checked={item === k} className={item === k ? 'tile sel' : 'tile'} onClick={() => setItem(k)}>
+                  <span className={`ic c-${k}`}><Icon size={28} color={ITEM_COLOR[k]} /></span>
+                  {ITEM_LABEL[k]}
+                </button>
+              );
+            })}
+          </div>
           <label htmlFor="notes">Notes for the rider (optional)</label>
           <textarea id="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Gate colour, who to ask for, call on arrival" />
-          <label htmlFor="pay">How will you pay?</label>
-          <select id="pay" value={payment} onChange={(e) => setPayment(e.target.value as 'cash' | 'mpesa')}>
-            <option value="mpesa">M-Pesa to the rider on delivery</option>
-            <option value="cash">Cash on delivery</option>
-          </select>
+          <label>How will you pay?</label>
+          <div className="row nowrap" role="radiogroup" aria-label="Payment method">
+            <button type="button" role="radio" aria-checked={payment === 'mpesa'} className={payment === 'mpesa' ? 'btn primary grow' : 'btn grow'} onClick={() => setPayment('mpesa')}>M-Pesa</button>
+            <button type="button" role="radio" aria-checked={payment === 'cash'} className={payment === 'cash' ? 'btn primary grow' : 'btn grow'} onClick={() => setPayment('cash')}>Cash</button>
+          </div>
+          <p className="muted" style={{ marginBottom: 0 }}>You pay the rider when your delivery arrives.</p>
         </div>
 
         <div className="card dark">
           <div className="row between">
             <div>
-              <div className="muted" style={{ color: '#94a3b8' }}>Estimated fee</div>
-              <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 32, fontWeight: 700, color: 'var(--orange)' }}>
-                {fee !== null ? `KES ${fee}` : '—'}
-              </div>
+              <div className="muted">Estimated fee</div>
+              <div className="big-num" style={{ fontSize: 34 }}>{fee !== null ? `KES ${fee}` : '—'}</div>
             </div>
-            <div className="muted" style={{ color: '#94a3b8' }}>{km !== null ? `About ${km.toFixed(1)} km` : 'Pick both places'}</div>
+            <div className="muted">{km !== null ? `About ${km.toFixed(1)} km` : 'Pick both places'}</div>
           </div>
-          {error && <p className="error" role="alert" style={{ color: '#fca5a5' }}>{error}</p>}
-          <button className="btn primary" type="submit" disabled={busy || !pickup || !drop} style={{ width: '100%', marginTop: 16 }}>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn primary big block" type="submit" disabled={busy || !pickup || !drop} style={{ marginTop: 16 }}>
             {busy ? 'Requesting…' : 'Request delivery'}
           </button>
         </div>

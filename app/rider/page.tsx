@@ -110,49 +110,78 @@ export default function RiderPage() {
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 
+  const initials = (profile.full_name ?? 'R').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+
   return (
-    <Shell profile={profile}>
-      <div className="row between">
-        <h1>Hello, {profile.full_name ?? 'rider'}</h1>
-        <button type="button" className={online ? 'btn dark' : 'btn primary'} onClick={toggleOnline} aria-pressed={online}>
-          {online ? 'Online. Tap to go offline' : 'Go online'}
+    <Shell profile={profile} flush>
+      <div className="mapwrap">
+        <Map pins={pins} height={360} />
+        <div className="floating row nowrap" style={{ left: 16, top: 16, padding: '6px 16px 6px 6px', borderRadius: 999, gap: 10 }}>
+          <div className="av" style={{ width: 40, height: 40, borderRadius: '50%', background: '#0B1220', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14 }}>{initials}</div>
+          <div><div className="muted" style={{ fontSize: 12, lineHeight: 1.1 }}>Rider</div><strong>{profile.full_name ?? 'Rider'}</strong></div>
+        </div>
+        <button type="button" className={online ? 'toggle on' : 'toggle off'} aria-pressed={online} onClick={toggleOnline} style={{ position: 'absolute', right: 16, top: 16, zIndex: 500 }}>
+          {online ? 'Online' : 'Offline'}
+          <span className="knob"><i /></span>
         </button>
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
-      <Map pins={pins} height={280} />
 
-      <h2 style={{ marginTop: 24 }}>My deliveries</h2>
-      {mine.length === 0 && <div className="card empty">No active deliveries.</div>}
-      {mine.map((o) => (
-        <div key={o.id} className="card">
-          <div className="row between">
-            <strong>#{o.id} · {o.pickup_label} to {o.drop_label}</strong>
-            <span className={`badge ${o.status}`}>{STATUS_LABEL[o.status]}</span>
-          </div>
-          <div className="muted">{ITEM_LABEL[o.item_type]} · KES {o.fee_kes} · {o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</div>
-          {o.notes && <div className="muted">Note: {o.notes}</div>}
-          <button type="button" className="btn primary" style={{ marginTop: 12, width: '100%' }} onClick={() => advance(o)}>
-            {o.status === 'assigned' ? 'Picked up' : 'Delivered'}
-          </button>
-        </div>
-      ))}
+      <div className="sheet dark" style={{ minHeight: 420 }}>
+        <div className="grip" />
+        {error && <p className="error" role="alert">{error}</p>}
 
-      <h2 style={{ marginTop: 24 }}>New requests</h2>
-      {!online && <div className="card empty">Go online to see new requests.</div>}
-      {online && open.length === 0 && <div className="card empty">No new requests right now.</div>}
-      {online &&
-        open.map((o) => (
-          <div key={o.id} className="card dark">
+        <h2 style={{ marginTop: 4 }}>My deliveries</h2>
+        {mine.length === 0 && <p className="muted">No active deliveries.</p>}
+        {mine.map((o) => (
+          <div key={o.id} style={{ marginBottom: 18 }}>
             <div className="row between">
-              <strong>{o.pickup_label} to {o.drop_label}</strong>
-              <strong style={{ color: 'var(--orange)', fontSize: 22 }}>KES {o.fee_kes}</strong>
+              <span className="chip" style={{ background: '#f97316', color: '#0b1220', fontWeight: 700 }}>Order #{o.id}</span>
+              <span className="muted">{STATUS_LABEL[o.status]}</span>
             </div>
-            <div className="muted" style={{ color: '#94a3b8' }}>{ITEM_LABEL[o.item_type]} · {o.distance_km} km</div>
-            <button type="button" className="btn primary" style={{ marginTop: 12, width: '100%' }} onClick={() => accept(o.id)}>
-              Accept delivery
+            <div className="route">
+              <div className="rail"><i /><b /><i className="sq" /></div>
+              <div className="grow">
+                <div className="muted">Pickup</div>
+                <div className="place">{o.pickup_label}</div>
+                <div style={{ height: 14 }} />
+                <div className="muted">Drop-off</div>
+                <div className="place">{o.drop_label}</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div className="muted">You earn</div>
+                <div className="big-num">KES {o.fee_kes}</div>
+              </div>
+            </div>
+            <div className="chips">
+              <span className="chip">{ITEM_LABEL[o.item_type]}</span>
+              <span className="chip">{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</span>
+            </div>
+            {o.notes && <p className="muted">Note: {o.notes}</p>}
+            <button type="button" className="btn primary big block" style={{ marginTop: 14 }} onClick={() => advance(o)}>
+              {o.status === 'assigned' ? 'Picked up' : 'Delivered'}
             </button>
           </div>
         ))}
+
+        <h2 style={{ marginTop: 24 }}>New requests</h2>
+        {!online && <p className="muted">Go online to see new requests.</p>}
+        {online && open.length === 0 && <p className="muted">No new requests right now.</p>}
+        {online &&
+          open.map((o) => (
+            <div key={o.id} style={{ background: '#1e293b', borderRadius: 20, padding: 16, marginBottom: 12 }}>
+              <div className="row between nowrap">
+                <div className="grow">
+                  <div className="place" style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 18 }}>{o.pickup_label} to {o.drop_label}</div>
+                  <div className="muted">{ITEM_LABEL[o.item_type]} · {o.distance_km} km</div>
+                </div>
+                <div className="big-num">KES {o.fee_kes}</div>
+              </div>
+              <div className="row nowrap" style={{ marginTop: 12 }}>
+                <button type="button" className="btn primary block" onClick={() => accept(o.id)}>Accept delivery</button>
+              </div>
+            </div>
+          ))}
+      </div>
     </Shell>
   );
 }

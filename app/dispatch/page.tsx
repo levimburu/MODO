@@ -85,9 +85,9 @@ export default function DispatchPage() {
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 
   const tile = (label: string, n: number) => (
-    <div className="card" style={{ flex: '1 1 140px', marginBottom: 0 }}>
+    <div className="stat">
       <div className="muted">{label}</div>
-      <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 32, fontWeight: 700 }}>{n}</div>
+      <div className="n">{n}</div>
     </div>
   );
 
@@ -102,7 +102,7 @@ export default function DispatchPage() {
         {tile('Delivered today', counts.delivered)}
       </div>
 
-      <div className="grid2" style={{ alignItems: 'start' }}>
+      <div className="dgrid">
         <div>
           <div className="tablewrap">
             <table>
@@ -135,7 +135,7 @@ export default function DispatchPage() {
           </div>
         </div>
         <div>
-          <Map pins={pins} height={420} />
+          <div className="mapwrap round"><Map pins={pins} height={420} /></div>
           <div className="card" style={{ marginTop: 16 }}>
             <h3>Riders</h3>
             {riders.length === 0 && <p className="muted">No riders yet. Promote a user to rider in SQL (see README).</p>}

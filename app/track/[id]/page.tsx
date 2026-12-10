@@ -1,15 +1,23 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
-import { ITEM_LABEL, Order, OrderStatus, Profile, RiderLocation, STATUS_LABEL } from '@/lib/types';
+import { distanceKm } from '@/lib/fee';
+import { homeFor, ITEM_LABEL, Order, OrderStatus, Profile, RiderLocation, STATUS_LABEL } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
+import { IconBack, IconCheck, IconPhone } from '@/components/Icons';
 import type { Pin } from '@/components/MapInner';
 
-const STEPS: OrderStatus[] = ['new', 'assigned', 'picked_up', 'delivered'];
+const STEPS: { key: OrderStatus; label: string }[] = [
+  { key: 'new', label: 'Requested' },
+  { key: 'assigned', label: 'Assigned' },
+  { key: 'picked_up', label: 'Picked up' },
+  { key: 'delivered', label: 'Delivered' },
+];
 
 export default function TrackPage() {
   const params = useParams<{ id: string }>();
@@ -74,6 +82,14 @@ export default function TrackPage() {
     return out;
   }, [order, loc, active, rider]);
 
+  // Rough arrival estimate: distance to the next stop at about 20 km/h.
+  const eta = useMemo(() => {
+    if (!order || !loc || !active) return null;
+    const to = order.status === 'assigned' ? { lat: order.pickup_lat, lng: order.pickup_lng } : { lat: order.drop_lat, lng: order.drop_lng };
+    const km = distanceKm(loc.lat, loc.lng, to.lat, to.lng);
+    return { km, min: Math.max(1, Math.round(km * 3)) };
+  }, [order, loc, active]);
+
   async function cancel() {
     const { error: err } = await supabase().from('orders').update({ status: 'cancelled' }).eq('id', orderId);
     if (err) setError(err.message);
@@ -83,48 +99,86 @@ export default function TrackPage() {
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 
-  const stepIndex = order ? STEPS.indexOf(order.status) : -1;
+  const stepIndex = order ? STEPS.findIndex((s) => s.key === order.status) : -1;
+  const initials = (rider?.full_name ?? 'R').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
   return (
-    <Shell profile={profile}>
-      {error && <p className="error" role="alert">{error}</p>}
-      {!order && !error && <p className="muted">Loading…</p>}
+    <Shell profile={profile} flush>
+      {error && <p className="error" role="alert" style={{ padding: 16 }}>{error}</p>}
+      {!order && !error && <p className="muted" style={{ padding: 16 }}>Loading…</p>}
       {order && (
         <>
-          <div className="row between">
-            <h1>Order #{order.id}</h1>
-            <span className={`badge ${order.status}`}>{STATUS_LABEL[order.status]}</span>
+          <div className="mapwrap">
+            <Map pins={pins} line={[[order.pickup_lat, order.pickup_lng], [order.drop_lat, order.drop_lng]]} height="52vh" />
+            <Link href={homeFor(profile.role)} className="iconbtn" aria-label="Back" style={{ position: 'absolute', left: 16, top: 16, zIndex: 500 }}>
+              <IconBack size={22} color="#0B1220" />
+            </Link>
+            {eta && (
+              <div className="floating" style={{ left: 16, top: 72 }}>
+                <div className="muted">Arriving in</div>
+                <div className="fnum">{eta.min} min</div>
+                <div className="muted">{eta.km.toFixed(1)} km away</div>
+              </div>
+            )}
           </div>
-          <Map pins={pins} line={[[order.pickup_lat, order.pickup_lng], [order.drop_lat, order.drop_lng]]} height={360} />
-          {order.status !== 'cancelled' && (
-            <div className="steps" aria-label="Delivery progress">
-              {STEPS.map((s, i) => (
-                <div key={s} className={i <= stepIndex ? 'step done' : 'step'}>
-                  <i />
-                  {s === 'new' ? 'Requested' : s === 'assigned' ? 'Rider assigned' : s === 'picked_up' ? 'Picked up' : 'Delivered'}
+
+          <div className="sheet">
+            <div className="grip" />
+            <div className="row between">
+              <h2 style={{ margin: 0 }}>{STATUS_LABEL[order.status]}</h2>
+              <span className="badge assigned" style={{ background: '#f1f5f9', color: '#0b1220' }}>Order #{order.id}</span>
+            </div>
+
+            {rider && active && (
+              <div className="profile">
+                <div className="av">{initials}</div>
+                <div className="grow">
+                  <div style={{ fontWeight: 600 }}>{rider.full_name ?? 'Your rider'}</div>
+                  <div className="muted">Your rider</div>
                 </div>
-              ))}
+                {rider.phone && (
+                  <a className="round-btn hot" href={`tel:${rider.phone}`} aria-label="Call rider"><IconPhone size={20} color="#0B1220" /></a>
+                )}
+              </div>
+            )}
+            {active && !loc && <p className="muted">Waiting for your rider&apos;s location…</p>}
+
+            {order.status !== 'cancelled' && (
+              <div className="stepper" aria-label="Delivery progress">
+                {STEPS.map((s, i) => (
+                  <div key={s.key} className={i <= stepIndex ? 'st done' : 'st'}>
+                    <span className="dot">{i <= stepIndex && <IconCheck size={14} color="#fff" />}</span>
+                    {s.label}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="route">
+              <div className="rail"><i /><b /><i className="sq" /></div>
+              <div className="grow">
+                <div className="muted">Pickup</div>
+                <div className="place">{order.pickup_label}</div>
+                <div style={{ height: 14 }} />
+                <div className="muted">Drop-off</div>
+                <div className="place">{order.drop_label}</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div className="muted">Fee</div>
+                <div className="big-num" style={{ color: '#c2410c' }}>KES {order.fee_kes}</div>
+                <div className="muted">{order.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'}</div>
+              </div>
             </div>
-          )}
-          <div className="card" style={{ marginTop: 16 }}>
-            <div className="grid2">
-              <div><div className="muted">Pickup</div><strong>{order.pickup_label}</strong></div>
-              <div><div className="muted">Drop-off</div><strong>{order.drop_label}</strong></div>
-              <div><div className="muted">Item</div><strong>{ITEM_LABEL[order.item_type]}</strong></div>
-              <div><div className="muted">Fee ({order.payment_method === 'mpesa' ? 'M-Pesa' : 'cash'} on delivery)</div><strong>KES {order.fee_kes}</strong></div>
+            <div className="chips">
+              <span className="chip light">{ITEM_LABEL[order.item_type]}</span>
+              {order.distance_km !== null && <span className="chip light">{order.distance_km} km</span>}
             </div>
-            {order.notes && <p className="muted" style={{ marginBottom: 0 }}>Note: {order.notes}</p>}
+            {order.notes && <p className="muted">Note: {order.notes}</p>}
+
+            {order.status === 'new' && profile.role === 'customer' && (
+              <button type="button" className="btn block" style={{ marginTop: 16 }} onClick={cancel}>Cancel request</button>
+            )}
           </div>
-          {rider && active && (
-            <div className="card row between">
-              <div><div className="muted">Your rider</div><strong>{rider.full_name ?? 'Rider'}</strong></div>
-              {rider.phone && <a className="btn primary" href={`tel:${rider.phone}`}>Call rider</a>}
-            </div>
-          )}
-          {active && !loc && <p className="muted">Waiting for your rider&apos;s location…</p>}
-          {order.status === 'new' && profile.role === 'customer' && (
-            <button type="button" className="btn" onClick={cancel}>Cancel request</button>
-          )}
         </>
       )}
     </Shell>
