@@ -21,7 +21,7 @@ const DEPTS = [
 const ICONS: { key: string; label: string; src: string; dept: string | null | 'soon' }[] = [
   { key: 'promotions', label: 'Promotions', src: '/icons/categories/promotions.png', dept: 'soon' },
   { key: 'supermarket', label: 'Supermarket', src: '/icons/categories/supermarket.png', dept: null },
-  { key: 'alcohol', label: 'Alcohol', src: '/icons/categories/alcohol.png', dept: 'soon' },
+  { key: 'alcohol', label: 'Drinks', src: '/icons/categories/alcohol.png', dept: 'drinks' },
   { key: 'local-market', label: 'Local Market', src: '/icons/categories/local-market.png', dept: 'produce' },
 ];
 type Sort = 'rec' | 'az' | 'za';
