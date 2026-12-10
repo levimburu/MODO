@@ -1199,3 +1199,24 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .nt-tx b { font-size: 15px; font-weight: 800; }
 .nt-tx small { color: #9A3412; font-size: 13px; line-height: 1.3; }
 .pf-row:disabled { opacity: .6; cursor: default; }
+
+/* home: first-delivery offer, restaurants, how it works */
+.gv-free { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px; border-radius: 20px; background: linear-gradient(135deg, #F97316, #FB923C); color: #fff; text-decoration: none; box-shadow: 0 10px 24px rgba(249,115,22,.3); }
+.gv-free-ic { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.25); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
+.gv-free-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.gv-free-tx b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.gv-free-tx small { font-size: 12.5px; line-height: 1.3; opacity: .95; }
+.gv-free-go { width: 34px; height: 34px; border-radius: 50%; background: rgba(11,18,32,.25); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.gv-hrow { display: flex; align-items: baseline; justify-content: space-between; }
+.gv-more { font-weight: 800; font-size: 14px; color: var(--orange-dark); text-decoration: none; margin-top: 12px; }
+.gv-rests { display: flex; gap: 12px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 6px; scrollbar-width: none; }
+.gv-rests::-webkit-scrollbar { display: none; }
+.gv-rest { flex: 0 0 92px; display: grid; justify-items: center; gap: 4px; text-align: center; color: var(--ink); text-decoration: none; }
+.gv-rest b { font-size: 13px; font-weight: 800; line-height: 1.2; }
+.gv-rest small { color: #64748b; font-size: 12px; }
+.gv-how { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.gv-how li { display: flex; gap: 12px; align-items: flex-start; background: #fff; border-radius: 18px; padding: 14px; box-shadow: var(--shadow); }
+.gv-how li > span { width: 30px; height: 30px; border-radius: 50%; background: #FFEDD5; color: #C2410C; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.gv-how div { display: grid; gap: 2px; }
+.gv-how b { font-size: 15.5px; font-weight: 800; }
+.gv-how small { color: #64748b; font-size: 13.5px; line-height: 1.35; }

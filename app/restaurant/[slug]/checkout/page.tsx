@@ -10,6 +10,7 @@ import PlacePicker from '@/components/PlacePicker';
 import AddressFields, { EMPTY_ADDRESS, AddressValue } from '@/components/AddressFields';
 import { KITALE_CENTER, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee } from '@/lib/fee';
+import { useFirstFree } from '@/lib/promo';
 import type { MenuItem, Restaurant } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
@@ -76,6 +77,7 @@ export default function RestaurantCheckout() {
   const isPickup = mode === 'pickup';
   const km = !isPickup && pickup && drop ? distanceKm(pickup.lat, pickup.lng, drop.lat, drop.lng) : null;
   const fee = isPickup ? 0 : km !== null ? estimateFee(km) : null;
+  const firstFree = useFirstFree(profile?.id) && !isPickup;
   const outside = !!drop && distanceKm(drop.lat, drop.lng, KITALE_CENTER.lat, KITALE_CENTER.lng) > SERVICE_RADIUS_KM;
   const needsPhone = !!profile && !profile.phone;
   const ready = lines.length > 0 && (isPickup || !!drop) && fee !== null && (!needsPhone || phone.trim().length >= 9);
@@ -240,8 +242,8 @@ export default function RestaurantCheckout() {
         <section className="co-sum">
           <h2>Summary</h2>
           <div className="co-line"><span>Food</span><b>KES {food}</b></div>
-          <div className="co-line"><span>{isPickup ? 'Pickup' : `Delivery${km !== null ? ` · ${km.toFixed(1)} km` : ''}`}</span><b>{isPickup ? 'Free' : fee !== null ? `KES ${fee}` : '-'}</b></div>
-          <div className="co-line total"><span>Total to pay</span><b>{fee !== null ? `KES ${food + fee}` : '-'}</b></div>
+          <div className="co-line"><span>{isPickup ? 'Pickup' : `Delivery${km !== null ? ` · ${km.toFixed(1)} km` : ''}${firstFree ? ' · first delivery free' : ''}`}</span><b>{isPickup ? 'Free' : fee !== null ? (firstFree ? <><s style={{ color: '#94a3b8', fontWeight: 600 }}>KES {fee}</s> Free</> : `KES ${fee}`) : '-'}</b></div>
+          <div className="co-line total"><span>Total to pay</span><b>{fee !== null ? `KES ${food + (firstFree ? 0 : fee)}` : '-'}</b></div>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="co-pay" type="submit" disabled={busy || !ready}>
             {busy ? 'Placing order…' : !isPickup && !drop ? 'Set where to deliver' : 'Place order'}

@@ -183,7 +183,8 @@ export default function TrackPage() {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div className="muted">Fee</div>
-                <div className="big-num" style={{ color: '#c2410c' }}>{isPickup ? 'Free' : `KES ${order.fee_kes}`}</div>
+                <div className="big-num" style={{ color: '#c2410c' }}>{isPickup || order.promo_discount_kes > 0 ? 'Free' : `KES ${order.fee_kes}`}</div>
+                {order.promo_discount_kes > 0 && <div className="muted">First delivery offer</div>}
                 <div className="muted">{order.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'}</div>
               </div>
             </div>

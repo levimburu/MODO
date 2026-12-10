@@ -212,6 +212,7 @@ export default function DispatchPage() {
                     {o.restaurant_id && <span>Restaurant order</span>}
                     <span>{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'}</span>
                     {o.distance_km != null && <span>{o.distance_km} km</span>}
+                    {o.promo_discount_kes > 0 && <span>Free for customer (first delivery)</span>}
                   </div>
                   {o.order_kind === 'shop' && o.shopping_list && <p className="dp-note"><b>List:</b> {o.shopping_list}</p>}
                   {o.order_kind === 'collect' && o.collection_details && <p className="dp-note"><b>Collect:</b> {o.collection_details}{o.pickup_contact_phone ? ` · ${o.pickup_contact_phone}` : ''}</p>}

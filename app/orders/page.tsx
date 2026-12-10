@@ -9,6 +9,10 @@ import Shell from '@/components/Shell';
 import { IconArrow, IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 import { CAT_ART } from '@/components/CatArt';
 import PageSkeleton, { ListSkeleton } from '@/components/Skeleton';
+import RestAvatar from '@/components/Avatar';
+import NotifyToggle from '@/components/NotifyToggle';
+import { PROMO_TEXT, PROMO_TITLE, useFirstFree } from '@/lib/promo';
+import type { Restaurant } from '@/lib/types';
 
 const ACTIVE = ['new', 'assigned', 'picked_up'];
 const PROGRESS: Record<string, number> = { new: 15, assigned: 40, picked_up: 72 };
@@ -35,6 +39,8 @@ export default function OrdersPage() {
   const { profile, error: profileError } = useProfile(['customer']);
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rests, setRests] = useState<Restaurant[]>([]);
+  const firstFree = useFirstFree(profile?.id);
 
   const load = useCallback(async () => {
     const { data, error: err } = await supabase().from('orders').select('*').order('created_at', { ascending: false }).limit(50);
@@ -44,6 +50,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (!profile) return;
+    supabase().from('restaurants').select('*').eq('is_active', true).order('sort').limit(8).then(({ data }) => { if (data) setRests(data as Restaurant[]); });
     load();
     const ch = supabase()
       .channel('my-orders')
@@ -122,6 +129,14 @@ export default function OrdersPage() {
             </Link>
           ))}
 
+          {firstFree && (
+            <Link href="/request" className="gv-free">
+              <span className="gv-free-ic" aria-hidden="true">🎁</span>
+              <span className="gv-free-tx"><b>{PROMO_TITLE}</b><small>{PROMO_TEXT}</small></span>
+              <span className="gv-free-go"><IconArrow size={18} color="#fff" /></span>
+            </Link>
+          )}
+
           <Link href="/request" className="gv-promo big">
             <div className="gv-promo-t">
               <span className="gv-tag">Kitale deliveries</span>
@@ -131,6 +146,23 @@ export default function OrdersPage() {
             </div>
             <div className="gv-promo-img" role="img" aria-label="A MODO rider heading to a drop-off pin" />
           </Link>
+
+          <NotifyToggle userId={profile.id} variant="banner" />
+
+          {rests.length > 0 && (
+            <>
+              <div className="gv-hrow"><h2 className="gv-h">Hungry? Order from</h2><Link href="/food" className="gv-more">See all</Link></div>
+              <div className="gv-rests">
+                {rests.map((x) => (
+                  <Link key={x.id} href={`/restaurant/${x.slug}`} className="gv-rest">
+                    <RestAvatar name={x.name} size={64} logoUrl={x.logo_url} />
+                    <b>{x.name}</b>
+                    <small>{x.prep_min}–{x.prep_min + 15} min</small>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
 
           {places.length > 0 && (
             <>
@@ -145,7 +177,23 @@ export default function OrdersPage() {
 
           <h2 className="gv-h">Recent deliveries</h2>
           {orders === null && !error && <ListSkeleton />}
-          {orders && past.length === 0 && <div className="hm-empty">Your deliveries will show up here. Pick a category above to send your first one.</div>}
+          {orders && past.length === 0 && (
+            <div className="hm-empty">
+              <b style={{ color: '#0b1220', display: 'block', marginBottom: 4 }}>No deliveries yet</b>
+              Your deliveries will show up here.
+              <Link href="/request" className="btn primary small" style={{ marginTop: 12, display: 'inline-flex' }}>Send your first delivery</Link>
+            </div>
+          )}
+          {orders && orders.length === 0 && (
+            <>
+              <h2 className="gv-h">How MODO works</h2>
+              <ol className="gv-how">
+                <li><span>1</span><div><b>Choose what you need</b><small>Send a parcel, order food or ask a rider to shop for you.</small></div></li>
+                <li><span>2</span><div><b>Watch your rider live</b><small>A rider accepts, collects your order and you follow them on the map.</small></div></li>
+                <li><span>3</span><div><b>Pay M-Pesa or cash</b><small>Pay when it arrives. No surprises, the fee is shown before you order.</small></div></li>
+              </ol>
+            </>
+          )}
           {past.slice(0, 4).map((o) => {
             const Icon = ITEM_ICON[o.item_type];
             return (
@@ -156,7 +204,7 @@ export default function OrdersPage() {
                 <div className="grow">
                   <div style={{ fontWeight: 600 }}>{o.pickup_label} to {o.drop_label}</div>
                   <div className="muted">
-                    {ITEM_LABEL[o.item_type]} · {new Date(o.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })} · KES {o.fee_kes}
+                    {ITEM_LABEL[o.item_type]} · {new Date(o.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })} · KES {(o.fee_kes ?? 0) - (o.promo_discount_kes ?? 0)}
                     {o.status === 'cancelled' ? ' · Cancelled' : ''}
                   </div>
                 </div>

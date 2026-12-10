@@ -78,7 +78,7 @@ export default function MyOrders() {
             <Link href={`/track/${o.id}`} className="mo-main">
               <b>{o.restaurant_id ? o.pickup_label : `${ITEM_LABEL[o.item_type]} delivery`}</b>
               <small>{o.fulfilment === 'pickup' ? 'Pickup' : `${o.pickup_label} to ${o.drop_label}`}</small>
-              <small>{new Date(o.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })} · KES {(o.fee_kes ?? 0) + (o.items_total_kes ?? 0)} · #{o.id}</small>
+              <small>{new Date(o.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })} · KES {(o.fee_kes ?? 0) - (o.promo_discount_kes ?? 0) + (o.items_total_kes ?? 0)} · #{o.id}</small>
               <span className={`mo-st ${o.status}`}>{statusLabel(o)}</span>
             </Link>
             {!ACTIVE.includes(o.status) && <Link href={repeatHref(o)} className="btn outline small">{o.restaurant_id ? 'Order again' : 'Repeat'}</Link>}

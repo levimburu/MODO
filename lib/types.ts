@@ -42,6 +42,7 @@ export interface Order {
   items_total_kes: number | null;
   distance_km: number | null;
   fee_kes: number | null;
+  promo_discount_kes: number;
   payment_method: 'cash' | 'mpesa';
   status: OrderStatus;
   created_at: string;

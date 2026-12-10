@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import { ALL_PLACES, KITALE_CENTER, PICKUP_POINTS, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee, SHOP_MAX, SHOP_MIN, shoppingFee } from '@/lib/fee';
+import { useFirstFree } from '@/lib/promo';
 import { Store, storeBySlug } from '@/lib/stores';
 import { SUBST_LABEL } from '@/lib/types';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
@@ -120,6 +121,8 @@ export default function RequestPage() {
 
   const km = pickup && drop ? distanceKm(pickup.lat, pickup.lng, drop.lat, drop.lng) : null;
   const fee = km !== null ? estimateFee(km) : null;
+  const firstFree = useFirstFree(profile?.id);
+  const payFee = firstFree ? 0 : fee;
   const outside = [pickup, drop].some((p) => p && distanceKm(p.lat, p.lng, KITALE_CENTER.lat, KITALE_CENTER.lng) > SERVICE_RADIUS_KM);
 
   // Sets a point right away, then swaps in a street name when one is found.
@@ -439,9 +442,9 @@ export default function RequestPage() {
         <section className="co-sum">
           <h2>Summary</h2>
           <div className="co-line"><span>Distance</span><b>{km !== null ? `${km.toFixed(1)} km` : '-'}</b></div>
-          <div className="co-line"><span>Delivery fee</span><b>{fee !== null ? `KES ${fee}` : '-'}</b></div>
+          <div className="co-line"><span>Delivery fee{firstFree ? ' · first delivery free' : ''}</span><b>{fee !== null ? (firstFree ? <><s style={{ color: '#94a3b8', fontWeight: 600 }}>KES {fee}</s> Free</> : `KES ${fee}`) : '-'}</b></div>
           {shop && <div className="co-line"><span>Shopping fee</span><b>{budgetNum >= SHOP_MIN ? `KES ${shoppingFee(budgetNum)}` : '-'}</b></div>}
-          <div className="co-line total"><span>{shop ? 'Fees to pay' : 'Total to pay'}</span><b>{fee !== null && (!shop || budgetNum >= SHOP_MIN) ? `KES ${fee + (shop ? shoppingFee(budgetNum) : 0)}` : '-'}</b></div>
+          <div className="co-line total"><span>{shop ? 'Fees to pay' : 'Total to pay'}</span><b>{fee !== null && (!shop || budgetNum >= SHOP_MIN) ? `KES ${(payFee ?? 0) + (shop ? shoppingFee(budgetNum) : 0)}` : '-'}</b></div>
           {shop && <p className="co-hint" style={{ margin: '8px 0 0' }}>The groceries are paid on delivery at the price on the receipt, up to your budget of KES {budgetNum >= SHOP_MIN ? budgetNum.toLocaleString() : '…'}.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="co-pay" type="submit" disabled={busy || !ready}>
