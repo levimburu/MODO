@@ -1,112 +1,190 @@
 'use client';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+type Key = 'town' | 'megacentre' | 'milimani' | 'tuwan' | 'kipsongo' | 'section6' | 'lessos';
+const NODES: Record<Key, { x: number; y: number; short: string; label: string }> = {
+  town: { x: 185, y: 128, short: 'TOWN CENTRE', label: 'Kitale Town Centre' },
+  megacentre: { x: 145, y: 112, short: 'MEGA CENTRE', label: 'Mega Centre' },
+  milimani: { x: 342, y: 66, short: 'MILIMANI', label: 'Milimani' },
+  tuwan: { x: 82, y: 76, short: 'TUWAN WARD', label: 'Tuwan Ward' },
+  kipsongo: { x: 64, y: 175, short: 'KIPSONGO', label: 'Kipsongo' },
+  section6: { x: 346, y: 155, short: 'SECTION 6', label: 'Section 6' },
+  lessos: { x: 392, y: 100, short: 'LESSOS', label: 'Lessos' },
+};
+const PICK_ORDER: Key[] = ['town', 'megacentre', 'milimani', 'tuwan', 'kipsongo', 'section6', 'lessos'];
+const DROP_ORDER: Key[] = ['milimani', 'tuwan', 'town', 'megacentre', 'kipsongo', 'section6', 'lessos'];
+const LOOKUP: Record<string, { fare: number; eta: string; dist: string }> = {
+  'town-milimani': { fare: 150, eta: '11 mins', dist: '3.2 km' },
+  'town-tuwan': { fare: 150, eta: '10 mins', dist: '2.9 km' },
+  'town-kipsongo': { fare: 120, eta: '8 mins', dist: '2.1 km' },
+  'town-section6': { fare: 150, eta: '12 mins', dist: '3.5 km' },
+  'town-megacentre': { fare: 100, eta: '6 mins', dist: '1.2 km' },
+  'town-lessos': { fare: 200, eta: '16 mins', dist: '5.1 km' },
+};
 const ERRANDS = [
-  { type: 'Parcels', base: 150 },
-  { type: 'Food', base: 150 },
-  { type: 'Documents', base: 150 },
-  { type: 'Shopping', base: 200 },
+  { type: 'Parcels', extra: 0 }, { type: 'Food', extra: 0 }, { type: 'Documents', extra: 0 }, { type: 'Shopping', extra: 50 },
 ];
-const PICKUPS = [
-  ['Kitale Town Centre', 0], ['Mega Centre', 30], ['Milimani', 40], ['Tuwan Ward', 50],
-  ['Kipsongo', 50], ['Section 6', 60], ['Lessos', 80],
-] as const;
-const DROPS = [
-  ['Milimani', 40], ['Tuwan Ward', 50], ['Kitale Town Centre', 0], ['Mega Centre', 30],
-  ['Kipsongo', 50], ['Section 6', 60], ['Lessos', 80],
-] as const;
-
 const RESTS = [
   { slug: 'cherangany-grill', name: "Cherang'any Grill", short: "Cherang'any", eta: '20–35 min' },
   { slug: 'kitale-pizza-hub', name: 'Kitale Pizza Hub', short: 'Pizza Hub', eta: '20–35 min' },
   { slug: 'lucas-b', name: 'Lucas B', short: 'Lucas B', eta: '20–35 min' },
   { slug: 'wasikes-fish-spot', name: "Wasike's Fish Spot", short: 'Wasike’s', eta: '20–35 min' },
 ];
-
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+
+function lookup(p: Key, d: Key) {
+  const direct = LOOKUP[`${p}-${d}`] || LOOKUP[`${d}-${p}`];
+  if (direct) return direct;
+  return p === d ? { fare: 100, eta: '6 mins', dist: '1.1 km' } : { fare: 170, eta: '14 mins', dist: '4.0 km' };
+}
 
 export default function Landing() {
   const [type, setType] = useState('Parcels');
-  const [pick, setPick] = useState(0);
-  const [drop, setDrop] = useState(0);
-  const base = ERRANDS.find((e) => e.type === type)!.base;
-  const { fare, eta } = useMemo(() => {
-    const a = PICKUPS[pick][1];
-    const b = DROPS[drop][1];
-    const total = base + Math.abs(a - b) + (a === b ? 0 : 20);
-    return { fare: total, eta: Math.max(12, Math.round(total / 10)) };
-  }, [base, pick, drop]);
+  const [pick, setPick] = useState<Key>('town');
+  const [drop, setDrop] = useState<Key>('milimani');
+  const extra = ERRANDS.find((e) => e.type === type)!.extra;
+  const info = lookup(pick, drop);
+  const fare = info.fare + extra;
+  const o = NODES[pick];
+  const d = NODES[drop];
+  const mid = { x: Math.round((o.x + d.x) / 2 + 12), y: Math.round((o.y + d.y) / 2 + 10) };
+  const pathD = `M ${o.x} ${o.y} L ${mid.x} ${mid.y} L ${d.x} ${d.y}`;
+
+  const riderRef = useRef<SVGGElement>(null);
+  const pts = useRef([o, mid, d]);
+  pts.current = [o, mid, d];
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let seg = 0;
+    let t = 0.35;
+    const id = setInterval(() => {
+      const r = riderRef.current;
+      if (!r) return;
+      t += 0.008;
+      if (t >= 1) { t = 0; seg = (seg + 1) % 2; }
+      const a = pts.current[seg];
+      const b = pts.current[seg + 1];
+      r.setAttribute('transform', `translate(${(a.x + (b.x - a.x) * t).toFixed(1)}, ${(a.y + (b.y - a.y) * t).toFixed(1)})`);
+    }, 45);
+    return () => clearInterval(id);
+  }, []);
+
+  const swap = () => { setPick(drop); setDrop(pick); };
 
   return (
     <div className="mp">
       <link rel="stylesheet" href={FONTS} />
 
+      <div className="mp-ticker">
+        <div className="mp-wrap mp-tickin">
+          <div><span className="mp-promo-tag">Promo</span><b>First delivery free until 31 December</b><span className="dim"> — Applied automatically across Kitale.</span></div>
+          <span className="mp-mono"><i className="mp-dot" /> KITALE DISPATCH</span>
+        </div>
+      </div>
+
       <header className="mp-head">
         <div className="mp-wrap mp-headin">
           <a href="#top" className="mp-brand">
             <span className="mp-logo">MODO<span>.</span></span>
-            <span className="mp-chip">Kitale</span>
+            <span className="mp-chip">Kitale, Kenya</span>
           </a>
           <nav className="mp-nav" aria-label="Main">
-            <a href="#services">What we carry</a>
-            <a href="#favourites">Kitale favourites</a>
+            <a href="#errands">What we carry</a>
+            <a href="#restaurants">Kitale favourites</a>
             <a href="#how-it-works">How it works</a>
             <a href="#merchants">For shops</a>
           </nav>
           <div className="mp-headr">
             <Link href="/login" className="mp-signin">Sign in</Link>
-            <Link href="/request" className="mp-btn">Request a delivery</Link>
+            <Link href="/request" className="mp-btn mp-reqbtn">Request a delivery <Arrow /></Link>
           </div>
         </div>
       </header>
 
       {/* HERO */}
       <section className="mp-hero" id="top">
-        <div className="mp-wrap mp-herogrid">
-          <div className="mp-herocopy">
-            <div className="mp-badge"><i /> First delivery free until 31 December</div>
-            <h1>Send anything across Kitale, <em>tracked live.</em></h1>
-            <p className="mp-lead">Request a local rider in under a minute, watch them move across town on your phone, and pay when it arrives.</p>
-
-            <div className="mp-calc">
-              <div className="mp-tabs">
-                {ERRANDS.map((e) => (
-                  <button key={e.type} type="button" onClick={() => setType(e.type)} className={type === e.type ? 'on' : ''}>{e.type}</button>
-                ))}
-              </div>
-              <div className="mp-selects">
-                <label className="mp-sel">
-                  <span>Collect from</span>
-                  <select value={pick} onChange={(e) => setPick(+e.target.value)}>
-                    {PICKUPS.map(([n], i) => <option key={n} value={i}>{n}</option>)}
-                  </select>
-                </label>
-                <label className="mp-sel">
-                  <span>Deliver to</span>
-                  <select value={drop} onChange={(e) => setDrop(+e.target.value)}>
-                    {DROPS.map(([n], i) => <option key={n} value={i}>{n}</option>)}
-                  </select>
-                </label>
-              </div>
-              <div className="mp-fare">
-                <div>
-                  <div className="mp-fareline"><b>KES {fare}</b><em>~{eta} mins</em></div>
-                  <p>Estimate · exact price shown before you confirm · 1st delivery free</p>
-                </div>
-                <Link href="/request" className="mp-cta">Request this rider <Arrow /></Link>
-              </div>
-            </div>
-
-            <div className="mp-trust">
-              <span><b>✓</b> See the price first</span>
-              <span><b>✓</b> Live rider tracking</span>
-              <span><b>✓</b> Pay on delivery</span>
-            </div>
+        <div className="mp-mmap" aria-hidden="true">
+          <div className="mp-mtop">
+            <span className="mp-mpill"><i /> First delivery free until 31 Dec</span>
+            <span className="mp-mbadge">{info.dist} · route preview</span>
           </div>
+          <svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMid slice">
+            <defs><pattern id="mGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(20,19,17,0.05)" strokeWidth="1" /></pattern></defs>
+            <rect width="440" height="230" fill="#EAE4D7" /><rect width="440" height="230" fill="url(#mGrid)" />
+            <path d="M 285 18 Q 375 14 415 62 Q 422 108 355 112 Q 290 105 285 18 Z" fill="rgba(31,110,74,0.12)" stroke="rgba(31,110,74,0.28)" />
+            <path d="M 18 195 L 185 128 L 425 96" fill="none" stroke="#FAF8F4" strokeWidth="9" strokeLinecap="round" />
+            <path d="M 162 14 L 185 128 L 214 215" fill="none" stroke="#FAF8F4" strokeWidth="7.5" strokeLinecap="round" />
+            <path d="M 65 72 L 365 162" fill="none" stroke="#FAF8F4" strokeWidth="5.5" strokeLinecap="round" />
+            <g fontFamily="JetBrains Mono, monospace" fontSize="8" fill="rgba(20,19,17,0.48)">
+              <text x="322" y="46" fontWeight="600" letterSpacing="0.8">MILIMANI</text>
+              <text x="34" y="156">KIPSONGO</text><text x="58" y="64">TUWAN</text><text x="122" y="102">MEGA CENTRE</text><text x="326" y="172">SECTION 6</text>
+            </g>
+            <path d={pathD} fill="none" stroke="rgba(232,83,26,0.25)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={pathD} fill="none" stroke="#E8531A" strokeWidth="3" strokeDasharray="6 5" strokeLinecap="round" strokeLinejoin="round" className="mp-flow" />
+            <g transform={`translate(${o.x}, ${o.y})`}><circle r="9" fill="rgba(20,19,17,0.14)" /><circle r="4.5" fill="#141311" stroke="#F7F4EE" strokeWidth="1.8" /><rect x="-36" y="10" width="72" height="16" rx="5" fill="#141311" /><text y="21" textAnchor="middle" fill="#F7F4EE" fontFamily="JetBrains Mono, monospace" fontSize="7.8" fontWeight="600">{o.short}</text></g>
+            <g transform={`translate(${d.x}, ${d.y})`}><circle r="10" fill="rgba(31,110,74,0.22)" /><circle r="5" fill="#1F6E4A" stroke="#F7F4EE" strokeWidth="1.8" /><rect x="-32" y="-24" width="64" height="16" rx="5" fill="#1F6E4A" /><text y="-13" textAnchor="middle" fill="#F7F4EE" fontFamily="JetBrains Mono, monospace" fontSize="7.8" fontWeight="600">{d.short}</text></g>
+            <g ref={riderRef} transform={`translate(${mid.x}, ${mid.y})`}><circle r="14" fill="rgba(232,83,26,0.28)" className="mp-ring" /><circle r="9.5" fill="#E8531A" stroke="#F7F4EE" strokeWidth="2" /><circle r="2.5" fill="#F7F4EE" /></g>
+          </svg>
+        </div>
 
-          <div className="mp-phonewrap">
+        <div className="mp-sheet">
+          <div className="mp-grab" />
+          <div className="mp-wrap mp-herogrid">
+            <div className="mp-herocopy">
+              <div className="mp-badge"><i /> First delivery free until 31 December</div>
+              <h1>Send anything across Kitale, <em>tracked live.</em></h1>
+              <p className="mp-lead">Request a local rider in under a minute, watch them move across town on your phone, and pay when it arrives.</p>
+
+              <div className="mp-slip">
+                <div className="mp-tabs">
+                  {ERRANDS.map((e) => (
+                    <button key={e.type} type="button" onClick={() => setType(e.type)} className={type === e.type ? 'on' : ''}>{e.type}</button>
+                  ))}
+                </div>
+                <div className="mp-route">
+                  <div className="mp-rrow">
+                    <span className="mp-pin a" />
+                    <label>
+                      <small>Collect from</small>
+                      <select className="mp-dsel" value={pick} onChange={(e) => setPick(e.target.value as Key)}>
+                        {PICK_ORDER.map((k) => <option key={k} value={k}>{NODES[k].label}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  <div className="mp-rline" />
+                  <div className="mp-rrow">
+                    <span className="mp-pin b"><svg width="16" height="16" viewBox="0 0 24 24" fill="#E8531A"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" /></svg></span>
+                    <label>
+                      <small>Deliver to</small>
+                      <select className="mp-dsel" value={drop} onChange={(e) => setDrop(e.target.value as Key)}>
+                        {DROP_ORDER.map((k) => <option key={k} value={k}>{NODES[k].label}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  <button type="button" onClick={swap} className="mp-swap" aria-label="Swap pickup and drop-off" title="Swap pickup and drop-off">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg>
+                  </button>
+                </div>
+                <div className="mp-ticket">
+                  <span className="notch l" /><span className="notch r" />
+                  <div>
+                    <div className="mp-fareline"><b>KES {fare}</b><em>~{info.eta}</em></div>
+                    <p>Estimate · exact price shown before you confirm · 1st delivery free</p>
+                  </div>
+                  <Link href="/request" className="mp-cta">Request rider <span aria-hidden="true">→</span></Link>
+                </div>
+              </div>
+
+              <div className="mp-trust">
+                <span><b>✓</b> See the price first</span>
+                <span><b>✓</b> Live rider tracking</span>
+                <span><b>✓</b> Pay on delivery</span>
+              </div>
+            </div>
+
+            <div className="mp-phonewrap">
             <div className="mp-glow" />
             <div className="mp-float f1"><i className="ping" /><div><b>Rider on the way</b><small>Follow every turn on the map</small></div></div>
             <div className="mp-float f2"><span className="tick">✓</span><div><b>Delivered</b><small>Phone notification sent</small></div></div>
@@ -179,8 +257,8 @@ export default function Landing() {
                   <div>
                     <h4 className="mp-h4">Recent places &amp; destinations</h4>
                     <div className="mp-places">
-                      <button type="button" onClick={() => setDrop(1)}>📍 Near Tuwan Ward</button>
-                      <button type="button" onClick={() => setDrop(0)}>📍 Milimani</button>
+                      <button type="button" onClick={() => setDrop('tuwan')}>📍 Near Tuwan Ward</button>
+                      <button type="button" onClick={() => setDrop('milimani')}>📍 Milimani</button>
                     </div>
                   </div>
                 </div>
@@ -193,12 +271,13 @@ export default function Landing() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section id="services" className="mp-sec">
+      {/* ERRANDS */}
+      <section id="errands" className="mp-sec">
         <div className="mp-wrap">
           <div className="mp-sechead">
             <div>
@@ -208,16 +287,16 @@ export default function Landing() {
             <p>Whether it is a signed agreement across town or supper from your favourite kitchen, a local MODO rider handles it door to door.</p>
           </div>
           <div className="mp-cards4">
-            <Link href="/request" className="mp-card"><div><span className="mp-ic o">📦</span><h3>Parcels</h3><p>Boxes, bags, spare parts, and anything that fits safely on a motorbike.</p></div><div className="mp-cardft"><span>From KES 150</span><span className="go">Request →</span></div></Link>
-            <Link href="/request" className="mp-card"><div><span className="mp-ic b">📄</span><h3>Documents</h3><p>Letters, legal forms, and certificates handed over directly in person.</p></div><div className="mp-cardft"><span>In-person handoff</span><span className="go">Request →</span></div></Link>
-            <Link href="/shopping" className="mp-card"><div><span className="mp-ic g">🛍️</span><h3>Shopping</h3><p>Tell a rider what you need from the supermarket or pharmacy and they shop for you.</p></div><div className="mp-cardft"><span>Custom errand list</span><span className="go">Request →</span></div></Link>
-            <Link href="/food" className="mp-card"><div><span className="mp-ic a">🍲</span><h3>Food</h3><p>Order from popular Kitale kitchens and restaurants, delivered to your gate.</p></div><div className="mp-cardft"><span>Local restaurants</span><span className="go">Order →</span></div></Link>
+            <Link href="/request" className="mp-card"><div><span className="mp-ic o"><Svg d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z M3.3 7l8.7 5 8.7-5 M12 22V12" /></span><h3>Parcels</h3><p>Boxes, bags, spare parts, and anything that fits safely on a motorbike.</p></div><div className="mp-cardft"><span>From KES 150</span><span className="go">Request →</span></div></Link>
+            <Link href="/request" className="mp-card"><div><span className="mp-ic i"><Svg d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z M14 2v6h6 M8 13h8 M8 17h5" /></span><h3>Documents</h3><p>Letters, legal forms, and certificates handed over directly in person.</p></div><div className="mp-cardft"><span>In-person handoff</span><span className="go">Request →</span></div></Link>
+            <Link href="/shopping" className="mp-card"><div><span className="mp-ic g"><Svg d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z M3 6h18 M16 10a4 4 0 0 1-8 0" /></span><h3>Shopping</h3><p>Tell a rider what you need from the supermarket or pharmacy and they shop for you.</p></div><div className="mp-cardft"><span>Custom errand list</span><span className="go">Request →</span></div></Link>
+            <Link href="/food" className="mp-card"><div><span className="mp-ic a"><Svg d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2 M7 2v20 M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></span><h3>Food</h3><p>Order from popular Kitale kitchens and restaurants, delivered to your gate.</p></div><div className="mp-cardft"><span>Local restaurants</span><span className="go">Order →</span></div></Link>
           </div>
         </div>
       </section>
 
-      {/* FAVOURITES */}
-      <section id="favourites" className="mp-fav">
+      {/* RESTAURANTS */}
+      <section id="restaurants" className="mp-fav">
         <div className="mp-wrap">
           <div className="mp-favhead">
             <span className="mp-eyebrow g">Local kitchens</span>
@@ -254,7 +333,7 @@ export default function Landing() {
           <div className="mp-pillars">
             <div><span className="mp-pi">⚡</span><div><h4>Fast</h4><p>Riders across Kitale estates and town centre, ready when you are.</p></div></div>
             <div><span className="mp-pi">📍</span><div><h4>Tracked</h4><p>Live location sharing for every active delivery until handoff.</p></div></div>
-            <div><span className="mp-pi">🛡️</span><div><h4>Private</h4><p>Your rider&apos;s live link is active only while your delivery is in progress.</p></div></div>
+            <div><span className="mp-pi g">🛡️</span><div><h4>Private</h4><p>Your rider&apos;s live link is active only while your delivery is in progress.</p></div></div>
           </div>
         </div>
       </section>
@@ -262,13 +341,14 @@ export default function Landing() {
       {/* MERCHANTS */}
       <section id="merchants" className="mp-merch">
         <div className="mp-wrap">
-          <div className="mp-mband">
-            <div>
-              <span className="mp-eyebrow w">For Kitale businesses</span>
+          <div className="mp-mband dark">
+            <div className="mp-mgrid" />
+            <div className="mp-mtext">
+              <span className="mp-eyebrow o">For Kitale businesses</span>
               <h2>Own a shop in Kitale?</h2>
               <p>Let MODO handle your customer deliveries so you can stay behind the counter. Create an account and send your first order today.</p>
             </div>
-            <Link href="/login" className="mp-mbtn">Get started →</Link>
+            <Link href="/login" className="mp-mbtn dark">Get started →</Link>
           </div>
         </div>
       </section>
@@ -281,20 +361,17 @@ export default function Landing() {
           <Link href="/login">Sign in</Link>
           <Link href="/login">Partner shops</Link>
         </div>
-        <p className="mp-copy">© 2026 MODO Deliveries</p>
+        <p className="mp-copy">© 2026 MODO Deliveries · Kitale</p>
       </footer>
-
-      {/* sticky mobile bar */}
-      <div className="mp-sticky">
-        <div><small>Kitale dispatch</small><b>KES {fare} · ~{eta} mins</b></div>
-        <Link href="/request" className="mp-btn">Request a rider</Link>
-      </div>
     </div>
   );
 }
 
 function Arrow() {
-  return <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>;
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
+}
+function Svg({ d }: { d: string }) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 function Ico({ d }: { d: string }) {
   return <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={d} /></svg>;
