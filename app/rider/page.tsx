@@ -171,7 +171,7 @@ export default function RiderPage() {
             <div key={o.id} style={{ background: '#1e293b', borderRadius: 20, padding: 16, marginBottom: 12 }}>
               <div className="row between nowrap">
                 <div className="grow">
-                  <div className="place" style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 18 }}>{o.pickup_label} to {o.drop_label}</div>
+                  <div className="place" style={{ fontWeight: 700, fontSize: 18 }}>{o.pickup_label} to {o.drop_label}</div>
                   <div className="muted">{ITEM_LABEL[o.item_type]} · {o.distance_km} km</div>
                 </div>
                 <div className="big-num">KES {o.fee_kes}</div>
