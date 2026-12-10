@@ -18,7 +18,7 @@ export interface Store {
 
 export const STORES: Store[] = [
   { slug: 'quickmart', name: 'Quickmart', place: { label: 'Quickmart Kitale', ...KITALE_CENTER }, color: ['#B00010', '#B00010'], logo: '/stores/quickmart.png', banner: '/stores/quickmart-banner.jpg' },
-  { slug: 'transmart', name: 'Transmart', place: { label: 'Transmart Kitale', ...KITALE_CENTER } },
+  { slug: 'transmart', name: 'Transmart', place: { label: 'Transmart Kitale', ...KITALE_CENTER }, color: ['#3E4DA0', '#3E4DA0'], logo: '/stores/transmart.png' },
   { slug: 'khetias', name: 'Khetias', place: { label: 'Khetias Kitale', ...KITALE_CENTER } },
 ];
 
