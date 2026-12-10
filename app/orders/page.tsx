@@ -7,7 +7,7 @@ import { useProfile } from '@/lib/useProfile';
 import { ITEM_LABEL, ItemType, Order, STATUS_LABEL } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Scooter from '@/components/Scooter';
-import { IconArrow, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
+import { IconArrow, IconBolt, IconPin, IconShield, IconPhone, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 
 const ACTIVE = ['new', 'assigned', 'picked_up'];
 const PROGRESS: Record<string, number> = { new: 15, assigned: 40, picked_up: 72 };
@@ -119,6 +119,24 @@ export default function OrdersPage() {
           </div>
         );
       })}
+
+      <div className="sec"><h2>How MODO works</h2></div>
+      <div className="steps3">
+        <div className="s3"><b>1</b><div><strong>Set the route</strong><span>Pick places or use your location.</span></div></div>
+        <div className="s3"><b>2</b><div><strong>A rider accepts</strong><span>Watch them come to you on the map.</span></div></div>
+        <div className="s3"><b>3</b><div><strong>Delivered</strong><span>Pay by M-Pesa or cash on arrival.</span></div></div>
+      </div>
+
+      <div className="why">
+        <div><span className="ic c-parcel"><IconBolt size={22} color="#c2410c" /></span><strong>Fast</strong><span>Riders already across town</span></div>
+        <div><span className="ic c-documents"><IconPin size={22} color="#1d4ed8" /></span><strong>Live tracking</strong><span>See your rider in real time</span></div>
+        <div><span className="ic c-shopping"><IconShield size={22} color="#0f766e" /></span><strong>Clear price</strong><span>Fee shown before you order</span></div>
+      </div>
+
+      <div className="card helpcard">
+        <span className="ic c-food"><IconPhone size={22} color="#b45309" /></span>
+        <div className="grow"><strong>Questions about a delivery?</strong><div className="muted">Once a rider accepts, call them straight from the tracking screen.</div></div>
+      </div>
     </Shell>
   );
 }
