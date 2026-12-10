@@ -1,5 +1,6 @@
 'use client';
 
+import { addressSummary } from '@/components/AddressFields';
 import OrderItems from '@/components/OrderItems';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -173,6 +174,7 @@ export default function TrackPage() {
                     <div style={{ height: 14 }} />
                     <div className="muted">Drop-off</div>
                     <div className="place">{order.drop_label}</div>
+                    {addressSummary({ building: order.drop_building, floor: order.drop_floor, unit: order.drop_unit }) && <div className="muted">{addressSummary({ building: order.drop_building, floor: order.drop_floor, unit: order.drop_unit })}</div>}
                   </>
                 )}
               </div>

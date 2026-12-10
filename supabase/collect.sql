@@ -1,8 +1,11 @@
--- Send / collect parcel (applied as migration orders_collect_parcel)
+
+-- Address details (applied as migration orders_drop_address_details)
 alter table public.orders
-  add column if not exists order_kind text not null default 'send',
-  add column if not exists collection_details text,
-  add column if not exists pickup_contact_phone text;
-alter table public.orders add constraint orders_order_kind_check check (order_kind in ('send','collect'));
-alter table public.orders add constraint orders_collection_details_len check (collection_details is null or char_length(collection_details) <= 300);
-alter table public.orders add constraint orders_pickup_contact_phone_len check (pickup_contact_phone is null or char_length(pickup_contact_phone) <= 30);
+  add column if not exists drop_building text,
+  add column if not exists drop_floor text,
+  add column if not exists drop_unit text;
+-- place_restaurant_order gained p_drop_building / p_drop_floor / p_drop_unit / p_drop_directions.
+
+-- Fix (migration fix_restaurant_order_total_and_guard_new_columns):
+-- place_restaurant_order now totals the cart BEFORE inserting the order, because guard_order_update
+-- blocks customers from updating items_total_kes afterwards. guard_order_update also locks the new columns.

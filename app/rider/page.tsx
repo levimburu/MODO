@@ -1,5 +1,6 @@
 'use client';
 
+import { addressSummary } from '@/components/AddressFields';
 import OrderItems from '@/components/OrderItems';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -163,7 +164,8 @@ export default function RiderPage() {
             {o.order_kind === 'collect' && <p className="muted"><b>Collect parcel</b>{o.collection_details ? ` · ${o.collection_details}` : ''}</p>}
             {o.pickup_contact_phone && <p className="muted">Pickup contact: <a href={`tel:${o.pickup_contact_phone}`} style={{ color: 'inherit' }}>{o.pickup_contact_phone}</a></p>}
             {o.notes && <p className="muted">Note: {o.notes}</p>}
-            {o.recipient_address && <p className="muted">Receiver location: {o.recipient_address}</p>}
+            {addressSummary({ building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit }) && <p className="muted"><b>Deliver to:</b> {addressSummary({ building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit })}</p>}
+            {o.recipient_address && <p className="muted">Directions: {o.recipient_address}</p>}
             {(o.recipient_name || o.recipient_phone) && (
               <p className="muted">Receiver: {o.recipient_name}{o.recipient_phone && <> · <a href={`tel:${o.recipient_phone}`} style={{ color: 'inherit' }}>{o.recipient_phone}</a></>}</p>
             )}

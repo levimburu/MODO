@@ -1,5 +1,6 @@
 'use client';
 
+import { addressSummary } from '@/components/AddressFields';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -121,7 +122,7 @@ export default function DispatchPage() {
                 {orders.map((o) => (
                   <tr key={o.id}>
                     <td><Link href={`/track/${o.id}`}>#{o.id}</Link></td>
-                    <td>{o.pickup_label} to {o.drop_label}{o.order_kind === 'collect' && <small style={{ display: 'block', color: '#64748b' }}>Collect: {o.collection_details}{o.pickup_contact_phone ? ` · ${o.pickup_contact_phone}` : ''}</small>}</td>
+                    <td>{o.pickup_label} to {o.drop_label}{addressSummary({ building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit }) && <small style={{ display: 'block', color: '#64748b' }}>{addressSummary({ building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit })}{o.recipient_address ? ` · ${o.recipient_address}` : ''}</small>}{o.order_kind === 'collect' && <small style={{ display: 'block', color: '#64748b' }}>Collect: {o.collection_details}{o.pickup_contact_phone ? ` · ${o.pickup_contact_phone}` : ''}</small>}</td>
                     <td>
                       {o.fulfilment === 'pickup' ? 'Customer pickup' : o.status === 'new' ? (
                         <select aria-label={`Assign rider to order ${o.id}`} defaultValue="" onChange={(e) => assign(o.id, e.target.value)} style={{ minHeight: 40 }}>

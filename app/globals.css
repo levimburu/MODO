@@ -768,3 +768,5 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .co-inl { display: block; margin: 12px 16px 6px; font-size: 13px; font-weight: 700; color: #475569; }
 .co-inp { display: block; width: calc(100% - 32px); margin: 0 16px; }
 .co-seg button { white-space: nowrap; font-size: 14px; }
+.co-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.co-two input { width: 100%; }

@@ -8,6 +8,7 @@ import { useProfile } from '@/lib/useProfile';
 import { ALL_PLACES, KITALE_CENTER, PICKUP_POINTS, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee } from '@/lib/fee';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
+import AddressFields, { addressSummary, EMPTY_ADDRESS, AddressValue } from '@/components/AddressFields';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import { IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
@@ -15,7 +16,7 @@ import type { Pin } from '@/components/MapInner';
 import PageSkeleton from '@/components/Skeleton';
 
 type Target = 'pickup' | 'drop';
-type Section = 'collect' | 'order' | 'pickup' | 'drop' | 'someone' | 'pay' | null;
+type Section = 'address' | 'collect' | 'order' | 'pickup' | 'drop' | 'someone' | 'pay' | null;
 
 const SERVICE_RADIUS_KM = 25;
 
@@ -65,7 +66,7 @@ export default function RequestPage() {
   const [payment, setPayment] = useState<'cash' | 'mpesa'>('mpesa');
   const [recName, setRecName] = useState('');
   const [recPhone, setRecPhone] = useState('');
-  const [recAddr, setRecAddr] = useState('');
+  const [addr, setAddr] = useState<AddressValue>(EMPTY_ADDRESS);
   const [phone, setPhone] = useState('');
   const [mode, setMode] = useState<'send' | 'collect'>('send');
   const [colCode, setColCode] = useState('');
@@ -191,7 +192,10 @@ export default function RequestPage() {
         payment_method: payment,
         recipient_name: collect ? null : recName.trim() || null,
         recipient_phone: collect ? null : recPhone.trim() || null,
-        recipient_address: collect ? null : recAddr.trim() || null,
+        recipient_address: addr.directions.trim() || null,
+        drop_building: addr.building.trim() || null,
+        drop_floor: addr.floor.trim() || null,
+        drop_unit: addr.unit.trim() || null,
         order_kind: mode,
         collection_details: collect ? [`Order no / code: ${colCode.trim()}`, colName.trim() && `Name on order: ${colName.trim()}`].filter(Boolean).join(' · ') : null,
         pickup_contact_phone: (collect ? pickPhone.trim() || profile!.phone || phone.trim() : pickPhone.trim()) || null,
@@ -293,6 +297,13 @@ export default function RequestPage() {
           </button>
           {open === 'drop' && placePanel('drop', drop, setDrop)}
 
+          <button type="button" className="co-row" onClick={() => toggle('address')} aria-expanded={open === 'address'}>
+            <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
+            <span className="co-txt"><b>Address details</b><small>{addressSummary({ building: addr.building, floor: addr.floor, unit: addr.unit }) || 'Building, floor and door number'}</small></span>
+            <Chevron open={open === 'address'} />
+          </button>
+          {open === 'address' && <AddressFields value={addr} onChange={setAddr} idPrefix="rq" />}
+
           {outside && <p className="error" role="alert">One of these places is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
 
           {collect ? (
@@ -333,9 +344,7 @@ export default function RequestPage() {
               <input id="rn" value={recName} onChange={(e) => setRecName(e.target.value)} autoComplete="off" />
               <label htmlFor="rp">Receiver&apos;s phone</label>
               <input id="rp" type="tel" value={recPhone} onChange={(e) => setRecPhone(e.target.value)} placeholder="07XX XXX XXX" autoComplete="off" />
-              <label htmlFor="ra">Receiver&apos;s location</label>
-              <input id="ra" value={recAddr} onChange={(e) => setRecAddr(e.target.value)} placeholder="Building, house number or landmark" autoComplete="off" />
-              <p className="co-hint">{drop ? `Map pin: ${drop.label}. Change it under Where to?` : 'Set the map pin under Where to? above.'}</p>
+              <p className="co-hint">Add their building, floor and door number under Address details above.</p>
             </div>
           )}
           </>)}
