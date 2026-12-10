@@ -942,3 +942,27 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .gs-bar button:disabled { background: #94a3b8; }
 .gs-own { background: color-mix(in srgb, var(--gs-c, #F97316) 12%, #fff); color: var(--gs-c, #c2410c); }
 .ct-info { background: color-mix(in srgb, var(--gs-c, #F97316) 8%, #fff); }
+/* store header, closer to the reference */
+.gs-hero { background: var(--gs-c, #EA580C); padding: 12px 14px 44px; }
+.gs-hero-top { display: flex; justify-content: space-between; align-items: center; }
+.gs-hero .gs-circle { width: 44px; height: 44px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.gs-hero-row { display: flex; align-items: center; gap: 16px; margin-top: 22px; }
+.gs-hero-logo { width: 88px; height: 88px; flex: none; border-radius: 24px; background: var(--gs-c, #EA580C); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.gs-hero-logo b { color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .02em; text-align: center; padding: 0 4px; }
+.gs-hero-logo img { width: 100%; height: 100%; object-fit: cover; }
+.gs-hero-t { flex: 1; min-width: 0; }
+.gs-hero-t h1 { font-size: 28px; line-height: 1.1; }
+.gs-hero-t small { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; opacity: .95; }
+.gs-hero-go { color: #fff; display: inline-flex; }
+.gs-hero-go svg { width: 26px; height: 26px; }
+.gs-facts { padding: 10px 0 16px; justify-content: space-around; }
+.gs-facts span { flex: none; column-gap: 10px; }
+.gs-blob { grid-row: 1 / 3; width: 46px; height: 46px; border-radius: 42% 58% 55% 45% / 50% 45% 55% 50%; display: inline-flex; align-items: center; justify-content: center; }
+.gs-blob.y { background: #FDE9B0; }
+.gs-blob.p { background: #F9B4C4; }
+.gs-facts b { font-size: 17px; font-weight: 800; }
+.gs-facts small { font-size: 14px; font-weight: 700; color: #64748b; }
+.gs-search-big { height: 50px; border: 1.5px solid #cbd5e1; background: #f1f5f9; margin: 4px 0 14px; font-size: 16px; }
+.gs-search-big input { font-size: 16px; }
+.gs-h { font-size: 22px; }
+.gs-arrow { width: 40px; height: 40px; }

@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Shell from '@/components/Shell';
 import PageSkeleton from '@/components/Skeleton';
-import RestAvatar from '@/components/Avatar';
 import GroceryArt from '@/components/GroceryArt';
 import { RIBack, RIChevron } from '@/components/RowIcons';
 import { storeBySlug, STORE_TIME, STORE_FEE_FROM, STORE_TAGLINE } from '@/lib/stores';
@@ -49,11 +48,14 @@ export default function StorePage() {
   const { profile, error } = useProfile(['customer']);
   const [cart, setCart] = useState<Cart>({});
   const [loaded, setLoaded] = useState(false);
+  const [fav, setFav] = useState(false);
+  const [logoBad, setLogoBad] = useState(false);
   const [q, setQ] = useState('');
   const [stuck, setStuck] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    try { setFav((JSON.parse(localStorage.getItem('modo-fav-stores') || '[]') as string[]).includes(params?.store ?? '')); } catch { /* ignore */ }
     const c = loadCart();
     if (c && c.store === params?.store) setCart(c.items);
     setLoaded(true);
@@ -87,6 +89,16 @@ export default function StorePage() {
     return next;
   });
 
+  function toggleFav() {
+    const next = !fav;
+    setFav(next);
+    try {
+      const cur = (JSON.parse(localStorage.getItem('modo-fav-stores') || '[]') as string[]).filter((x) => x !== params?.store);
+      if (next && params?.store) cur.push(params.store);
+      localStorage.setItem('modo-fav-stores', JSON.stringify(cur));
+    } catch { /* ignore */ }
+  }
+
   function checkout() {
     if (count > 0) router.push('/shopping/cart');
   }
@@ -110,24 +122,34 @@ export default function StorePage() {
         </div>
 
         <div className="gs-hero" ref={hero}>
-          <Link href="/shopping" className="gs-circle gs-back" aria-label="Back"><RIBack /></Link>
+          <div className="gs-hero-top">
+            <Link href="/shopping" className="gs-circle gs-back" aria-label="Back"><RIBack /></Link>
+            <button type="button" className="gs-circle gs-back" aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} aria-pressed={fav} onClick={toggleFav}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill={fav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z" /></svg>
+            </button>
+          </div>
           <div className="gs-hero-row">
-            <span className="gs-hero-logo"><RestAvatar name={store.name} size={84} logoUrl={store.logo} /></span>
+            <span className="gs-hero-logo">
+              {store.logo && !logoBad
+                ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={store.logo} alt={`${store.name} logo`} onError={() => setLogoBad(true)} />
+                : <b>{store.name}</b>}
+            </span>
             <span className="gs-hero-t">
               <h1>{store.name}</h1>
               <small>{STORE_TAGLINE}</small>
             </span>
+            <span className="gs-hero-go"><RIChevron /></span>
           </div>
-          <svg className="gs-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 V10 Q100 -6 200 8 T400 8 V24 Z" fill="#fff" /></svg>
+          <svg className="gs-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 V10 Q100 -6 200 8 T400 8 V24 Z" fill="#f8fafc" /></svg>
         </div>
 
         <div className="gs-facts">
           <span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <i className="gs-blob y"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1220" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.500 1.500M10 3h4" /></svg></i>
             <b>{STORE_TIME}</b><small>Delivery time</small>
           </span>
           <span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3" /><circle cx="18" cy="17" r="3" /><path d="M6 17l4-8h5l3 8M9 9H7" /></svg>
+            <i className="gs-blob p"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1220" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3" /><circle cx="18" cy="17" r="3" /><path d="M6 17l4-8h5l3 8M9 9H7" /></svg></i>
             <b>From KES {STORE_FEE_FROM}</b><small>Delivery fee</small>
           </span>
         </div>
