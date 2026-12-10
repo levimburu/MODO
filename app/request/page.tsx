@@ -152,6 +152,12 @@ export default function RequestPage() {
     router.push(`/track/${data.id}`);
   }
 
+  // Arriving from the home screen's "current location" row.
+  useEffect(() => {
+    if (profile && new URLSearchParams(window.location.search).get('loc') === 'pickup') locateMe('pickup');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
+
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 

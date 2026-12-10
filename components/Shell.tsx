@@ -19,9 +19,10 @@ interface ShellProps {
   children: React.ReactNode;
   wide?: boolean;
   flush?: boolean;
+  bare?: boolean; // the page draws its own header (customer home)
 }
 
-export default function Shell({ profile, children, wide, flush }: ShellProps) {
+export default function Shell({ profile, children, wide, flush, bare }: ShellProps) {
   const router = useRouter();
   const path = usePathname();
   const isDispatcher = profile.role === 'dispatcher';
@@ -48,6 +49,7 @@ export default function Shell({ profile, children, wide, flush }: ShellProps) {
 
   return (
     <>
+      {!bare && (
       <header className="topbar">
         <Logo />
         {isDispatcher ? (
@@ -60,6 +62,10 @@ export default function Shell({ profile, children, wide, flush }: ShellProps) {
           <Link href="/account" className="avatar" aria-label="Account">{initial}</Link>
         )}
       </header>
+      )}
+      {bare ? (
+        <main className={tabs.length ? 'bare withtabs' : 'bare'}>{children}</main>
+      ) : (
       <main className={['page', wide ? 'wide' : '', flush ? 'flush' : '', tabs.length ? 'withtabs' : ''].join(' ').trim()}>
         {!flush && !wide && (
           <>
@@ -69,6 +75,7 @@ export default function Shell({ profile, children, wide, flush }: ShellProps) {
         )}
         {children}
       </main>
+      )}
       {tabs.length > 0 && (
         <nav className="tabbar" aria-label="Main">
           {tabs.map((t) => (
