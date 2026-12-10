@@ -160,6 +160,7 @@ export default function RiderPage() {
             </div>
             {o.restaurant_id && <OrderItems orderId={o.id} itemsTotal={o.items_total_kes} />}
             {o.notes && <p className="muted">Note: {o.notes}</p>}
+            {o.recipient_address && <p className="muted">Receiver location: {o.recipient_address}</p>}
             {(o.recipient_name || o.recipient_phone) && (
               <p className="muted">Receiver: {o.recipient_name}{o.recipient_phone && <> · <a href={`tel:${o.recipient_phone}`} style={{ color: 'inherit' }}>{o.recipient_phone}</a></>}</p>
             )}

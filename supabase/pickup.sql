@@ -80,3 +80,4 @@ begin
 end $$;
 revoke all on function public.place_restaurant_order(bigint, jsonb, text, double precision, double precision, text, text, text, text, text) from public, anon;
 grant execute on function public.place_restaurant_order(bigint, jsonb, text, double precision, double precision, text, text, text, text, text) to authenticated;
+alter table public.orders add column if not exists recipient_address text;

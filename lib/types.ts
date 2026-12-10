@@ -24,6 +24,7 @@ export interface Order {
   notes: string | null;
   recipient_name: string | null;
   recipient_phone: string | null;
+  recipient_address: string | null;
   fulfilment: 'delivery' | 'pickup';
   restaurant_id: number | null;
   items_total_kes: number | null;

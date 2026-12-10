@@ -64,6 +64,7 @@ export default function RequestPage() {
   const [payment, setPayment] = useState<'cash' | 'mpesa'>('mpesa');
   const [recName, setRecName] = useState('');
   const [recPhone, setRecPhone] = useState('');
+  const [recAddr, setRecAddr] = useState('');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -173,6 +174,7 @@ export default function RequestPage() {
         payment_method: payment,
         recipient_name: recName.trim() || null,
         recipient_phone: recPhone.trim() || null,
+        recipient_address: recAddr.trim() || null,
       })
       .select('id')
       .single();
@@ -274,6 +276,9 @@ export default function RequestPage() {
               <input id="rn" value={recName} onChange={(e) => setRecName(e.target.value)} autoComplete="off" />
               <label htmlFor="rp">Receiver&apos;s phone</label>
               <input id="rp" type="tel" value={recPhone} onChange={(e) => setRecPhone(e.target.value)} placeholder="07XX XXX XXX" autoComplete="off" />
+              <label htmlFor="ra">Receiver&apos;s location</label>
+              <input id="ra" value={recAddr} onChange={(e) => setRecAddr(e.target.value)} placeholder="Building, house number or landmark" autoComplete="off" />
+              <p className="co-hint">{drop ? `Map pin: ${drop.label}. Change it under Where to?` : 'Set the map pin under Where to? above.'}</p>
             </div>
           )}
         </section>
