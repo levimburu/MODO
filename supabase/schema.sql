@@ -147,6 +147,17 @@ create policy locations_insert on public.rider_locations for insert with check (
 create policy locations_update on public.rider_locations for update
   using (rider_id = auth.uid()) with check (rider_id = auth.uid());
 
+-- Table access for signed-in users. New Supabase projects do not grant this
+-- automatically; without it the app fails with "permission denied for table".
+-- Row level security above still decides which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant update (full_name, phone, is_online) on public.profiles to authenticated;
+grant select, insert, update on public.orders to authenticated;
+grant select, insert, update on public.rider_locations to authenticated;
+grant execute on function public.my_role() to authenticated;
+grant execute on function public.is_dispatcher() to authenticated;
+
 -- Live updates
 alter publication supabase_realtime add table public.orders;
 alter publication supabase_realtime add table public.rider_locations;
