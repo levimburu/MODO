@@ -18,7 +18,7 @@ export default function RestAvatar({ name, size = 64, logoUrl }: { name: string;
   return (
     <span className="rest-logo" style={{ width: size, height: size, borderRadius: size * 0.24 }} role="img" aria-label={`${name} logo`}>
       {logoUrl && !bad ? (
-        <img src={logoUrl} alt="" onError={() => setBad(true)} style={{ width: '82%', height: '82%', objectFit: 'contain' }} />
+        <img src={logoUrl} alt="" onError={() => setBad(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: size * 0.24 }} />
       ) : (
         <>
           <span className="rl-mark" style={{ width: size * 0.5, height: size * 0.5, background: c, fontSize: size * 0.2 }}>{initials}</span>
