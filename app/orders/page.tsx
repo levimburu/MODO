@@ -6,7 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import { ITEM_LABEL, ItemType, Order, STATUS_LABEL } from '@/lib/types';
 import Shell from '@/components/Shell';
-import { IconArrow, IconCheck, IconPin, IconShield, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
+import { IconArrow, IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
+import { CAT_ART } from '@/components/CatArt';
 
 const ACTIVE = ['new', 'assigned', 'picked_up'];
 const PROGRESS: Record<string, number> = { new: 15, assigned: 40, picked_up: 72 };
@@ -69,100 +70,106 @@ export default function OrdersPage() {
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 
   const first = profile.full_name?.split(' ')[0] ?? 'there';
-  const initial = (profile.full_name ?? 'M').trim().charAt(0).toUpperCase();
   const active = (orders ?? []).filter((o) => ACTIVE.includes(o.status));
   const past = (orders ?? []).filter((o) => !ACTIVE.includes(o.status));
-  const types = Object.keys(ITEM_LABEL) as ItemType[];
+  const Cat = ({ k, cls }: { k: ItemType; cls?: string }) => {
+    const Art = CAT_ART[k];
+    return (
+      <Link href={`/request?type=${k}`} className={`gv-b ${cls ?? ''}`}>
+        <span className="gv-ring" aria-hidden="true" />
+        <span className="gv-blob"><Art /></span>
+        <span className="gv-lbl">{ITEM_LABEL[k]}</span>
+      </Link>
+    );
+  };
 
   return (
     <Shell profile={profile} bare>
-      <div className="hm">
-        <header className="hm-top">
-          <div>
-            <div className="hm-hey">Hey, {first}</div>
-            <div className="hm-sub">Where are we delivering today?</div>
+      <div className="gv">
+        <section className="gv-top">
+          <Link href="/request?loc=pickup" className="gv-pill" aria-label="Use my current location">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            <span>Kitale, Kenya</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </Link>
+
+          <div className="gv-cats">
+            <div className="gv-r1"><Cat k="parcel" cls="big" /><Cat k="food" cls="big low" /></div>
+            <div className="gv-r2"><Cat k="documents" /><Cat k="shopping" cls="low" /><Cat k="other" /></div>
           </div>
-          <Link href="/account" className="hm-avatar" aria-label="Account">{initial}</Link>
-        </header>
 
-        <div className="hm-hero" role="img" aria-label="A MODO rider on a scooter heading to a drop-off pin" />
-
-        <section className="hm-where" aria-label="Request a delivery">
-          <Link href="/request?loc=pickup" className="hm-stop">
-            <span className="hm-dot a" aria-hidden="true" />
-            <span className="hm-txt"><small>Pickup</small><b>My current location</b></span>
-          </Link>
-          <span className="hm-line" aria-hidden="true" />
-          <Link href="/request" className="hm-stop">
-            <span className="hm-dot b" aria-hidden="true"><IconPin size={14} color="#fff" /></span>
-            <span className="hm-txt"><small>Drop-off</small><b className="ask">Where to?</b></span>
-            <IconArrow size={20} color="#c2410c" />
-          </Link>
-          {places.length > 0 && (
-            <div className="hm-chips" aria-label="Recent places">
-              {places.map((o) => (
-                <Link key={o.id} href={placeHref(o)} className="hm-chip"><IconPin size={14} color="#c2410c" />{o.drop_label}</Link>
-              ))}
-            </div>
-          )}
+          <svg className="gv-wave" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 18 C80 2 160 2 240 16 C310 28 360 24 400 12 V40 H0 Z" fill="#fff3e8" />
+            <path d="M0 28 C90 10 170 12 250 26 C320 36 370 32 400 24 V40 H0 Z" fill="#fff" />
+          </svg>
         </section>
 
-        {error && <p className="error" role="alert">{error}</p>}
-
-        {active.map((o) => (
-          <Link key={o.id} href={`/track/${o.id}`} className="live hm-live">
-            <div className="row between nowrap">
-              <span className="pill-live"><i />Live · Delivery #{o.id}</span>
-              <span className="big-num">{STATUS_LABEL[o.status]}</span>
-            </div>
-            <div className="row nowrap" style={{ marginTop: 12, fontWeight: 600 }}>
-              {o.pickup_label} <IconArrow size={18} color="#f97316" /> {o.drop_label}
-            </div>
-            <div className="bar"><div style={{ width: `${PROGRESS[o.status] ?? 10}%` }} /></div>
-            <div className="hm-trk">Track on map <IconArrow size={16} color="#fff" /></div>
+        <section className="gv-body">
+          <div className="gv-hey">Hey, {first}</div>
+          <Link href="/request" className="gv-where">
+            <IconPin size={20} color="#c2410c" />
+            <span>Where to?</span>
+            <IconArrow size={18} color="#c2410c" />
           </Link>
-        ))}
 
-        <h2 className="hm-h">Send something</h2>
-        <div className="hm-types">
-          {types.map((k) => {
-            const Icon = ITEM_ICON[k];
+          {error && <p className="error" role="alert">{error}</p>}
+
+          {active.map((o) => (
+            <Link key={o.id} href={`/track/${o.id}`} className="live hm-live">
+              <div className="row between nowrap">
+                <span className="pill-live"><i />Live · Delivery #{o.id}</span>
+                <span className="big-num">{STATUS_LABEL[o.status]}</span>
+              </div>
+              <div className="row nowrap" style={{ marginTop: 12, fontWeight: 600 }}>
+                {o.pickup_label} <IconArrow size={18} color="#f97316" /> {o.drop_label}
+              </div>
+              <div className="bar"><div style={{ width: `${PROGRESS[o.status] ?? 10}%` }} /></div>
+              <div className="hm-trk">Track on map <IconArrow size={16} color="#fff" /></div>
+            </Link>
+          ))}
+
+          <div className="gv-promo">
+            <div className="gv-promo-t">
+              <span className="gv-tag">Live tracking</span>
+              <strong>See your rider on the map, every delivery</strong>
+              <small>Price shown before you order. Pay with M-Pesa or cash.</small>
+            </div>
+            <div className="gv-promo-img" role="img" aria-label="A MODO rider heading to a drop-off pin" />
+          </div>
+
+          {places.length > 0 && (
+            <>
+              <h2 className="gv-h">{first}, your recent places</h2>
+              <div className="hm-chips gv-chips">
+                {places.map((o) => (
+                  <Link key={o.id} href={placeHref(o)} className="hm-chip"><IconPin size={14} color="#c2410c" />{o.drop_label}</Link>
+                ))}
+              </div>
+            </>
+          )}
+
+          <h2 className="gv-h">Recent deliveries</h2>
+          {orders === null && !error && <p className="muted">Loading…</p>}
+          {orders && past.length === 0 && <div className="hm-empty">Your deliveries will show up here. Pick a category above to send your first one.</div>}
+          {past.slice(0, 4).map((o) => {
+            const Icon = ITEM_ICON[o.item_type];
             return (
-              <Link key={k} href={`/request?type=${k}`} className="hm-type">
-                <span className={`hm-ic c-${k}`}><Icon size={28} color={ITEM_COLOR[k]} /></span>
-                {ITEM_LABEL[k]}
-              </Link>
+              <div key={o.id} className="item">
+                <Link href={`/track/${o.id}`} className={`ic c-${o.item_type}`} aria-label={`Open order ${o.id}`} style={{ width: 44, height: 44, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+                  <Icon size={24} color={ITEM_COLOR[o.item_type]} />
+                </Link>
+                <div className="grow">
+                  <div style={{ fontWeight: 600 }}>{o.pickup_label} to {o.drop_label}</div>
+                  <div className="muted">
+                    {ITEM_LABEL[o.item_type]} · {new Date(o.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })} · KES {o.fee_kes}
+                    {o.status === 'cancelled' ? ' · Cancelled' : ''}
+                  </div>
+                </div>
+                <Link href={repeatHref(o)} className="btn outline small">Repeat</Link>
+              </div>
             );
           })}
-        </div>
-
-        <h2 className="hm-h">Recent deliveries</h2>
-        {orders === null && !error && <p className="muted">Loading…</p>}
-        {orders && past.length === 0 && <div className="hm-empty">Your deliveries will show up here. Tap Where to? to send your first one.</div>}
-        {past.slice(0, 4).map((o) => {
-          const Icon = ITEM_ICON[o.item_type];
-          return (
-            <div key={o.id} className="item">
-              <Link href={`/track/${o.id}`} className={`ic c-${o.item_type}`} aria-label={`Open order ${o.id}`} style={{ width: 44, height: 44, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-                <Icon size={24} color={ITEM_COLOR[o.item_type]} />
-              </Link>
-              <div className="grow">
-                <div style={{ fontWeight: 600 }}>{o.pickup_label} to {o.drop_label}</div>
-                <div className="muted">
-                  {ITEM_LABEL[o.item_type]} · {new Date(o.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })} · KES {o.fee_kes}
-                  {o.status === 'cancelled' ? ' · Cancelled' : ''}
-                </div>
-              </div>
-              <Link href={repeatHref(o)} className="btn outline small">Repeat</Link>
-            </div>
-          );
-        })}
-
-        <div className="hm-trust">
-          <span><IconPin size={18} color="#c2410c" />Track live</span>
-          <span><IconShield size={18} color="#c2410c" />Price upfront</span>
-          <span><IconCheck size={18} color="#c2410c" />M-Pesa or cash</span>
-        </div>
+        </section>
       </div>
     </Shell>
   );
