@@ -7,7 +7,7 @@ import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
 import InstallApp from '@/components/InstallApp';
 import NotifyToggle from '@/components/NotifyToggle';
-import { RICard, RIChevron, RIHelp, RILogout, RIOrders, RIUser } from '@/components/RowIcons';
+import { RICard, RIChevron, RIHelp, RILogout, RIOrders, RIPin, RIUser } from '@/components/RowIcons';
 import PageSkeleton from '@/components/Skeleton';
 
 const ROLE_LABEL = { customer: 'Customer', rider: 'Rider', dispatcher: 'Dispatcher' } as const;
@@ -96,6 +96,7 @@ export default function AccountPage() {
             <Link href="/my-orders" className="pf-pill">View in Orders</Link>
           </div>
           <Link href="/account/details" className="pf-row"><span className="pf-ic"><RIUser /></span><b>Account</b><RIChevron /></Link>
+          <Link href="/account/addresses" className="pf-row"><span className="pf-ic"><RIPin /></span><b>Saved addresses</b><RIChevron /></Link>
           <Link href="/account/payments" className="pf-row"><span className="pf-ic"><RICard /></span><b>Payments</b><RIChevron /></Link>
           <Link href="/account/faq" className="pf-row"><span className="pf-ic"><RIHelp /></span><b>FAQ</b><RIChevron /></Link>
           <NotifyToggle userId={profile.id} />

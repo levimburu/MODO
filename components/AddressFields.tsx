@@ -50,11 +50,12 @@ const KindIcon = ({ id }: { id: AddressKind }) => (
 );
 
 // Doorstep details: the person first says what kind of place it is, then only the fields that suit it.
-export default function AddressFields({ value, onChange, idPrefix = 'ad', onUseLocation }: {
+export default function AddressFields({ value, onChange, idPrefix = 'ad', onUseLocation, hidePin = false }: {
   value: AddressValue;
   onChange: (v: AddressValue) => void;
   idPrefix?: string;
   onUseLocation?: () => void;
+  hidePin?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const set = (k: keyof AddressValue) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...value, [k]: e.target.value });
@@ -133,7 +134,7 @@ export default function AddressFields({ value, onChange, idPrefix = 'ad', onUseL
               </button>
             </div>
             <div className="pp-list" style={{ paddingTop: 6 }}>
-              {KINDS.map((o) => (
+              {KINDS.filter((o) => !(hidePin && o.id === 'pin')).map((o) => (
                 <button key={o.id} type="button" className={value.kind === o.id ? 'pp-row on' : 'pp-row'} onClick={() => choose(o.id)}>
                   <span className="pp-pin"><KindIcon id={o.id} /></span>
                   <span className="pp-name">{o.label}<small className="pp-sub">{o.desc}</small></span>

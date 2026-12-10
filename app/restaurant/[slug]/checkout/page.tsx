@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import { useCart } from '@/lib/cart';
 import PlacePicker from '@/components/PlacePicker';
+import SavedAddressBar from '@/components/SavedAddressBar';
 import AddressFields, { EMPTY_ADDRESS, AddressValue } from '@/components/AddressFields';
 import { KITALE_CENTER, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee } from '@/lib/fee';
@@ -208,6 +209,7 @@ export default function RestaurantCheckout() {
           <div className="co-map">
             <Map pins={pins} line={pickup && drop ? [[pickup.lat, pickup.lng], [drop.lat, drop.lng]] : undefined} onPick={(lat, lng) => { setLocError(null); placeDrop(lat, lng, 'Pin on map'); }} height={190} />
           </div>
+          {profile && <SavedAddressBar userId={profile.id} drop={drop} addr={addr} onUse={(pl, ad) => { setDrop(pl); setAddr(ad); setLocError(null); }} />}
           <div className="co-panel" style={{ marginTop: 8 }}>
             <p style={{ margin: '0 0 8px', fontWeight: 700 }}>{drop ? drop.label : <span style={{ color: '#a16207' }}>No address set</span>}</p>
             <button type="button" className="co-locate" onClick={locateMe} disabled={locating}>

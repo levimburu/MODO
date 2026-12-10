@@ -13,6 +13,7 @@ import { SUBST_LABEL } from '@/lib/types';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
 import PlacePicker from '@/components/PlacePicker';
 import AddressFields, { addressSummary, EMPTY_ADDRESS, AddressValue } from '@/components/AddressFields';
+import SavedAddressBar from '@/components/SavedAddressBar';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import { IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
@@ -354,6 +355,9 @@ export default function RequestPage() {
             <span className="co-txt"><small className="lbl">{collect || shop ? 'Deliver to me at' : 'Where to?'}</small><b className={drop ? '' : 'none'}>{drop ? drop.label : 'No address set'}</b></span>
             <Chevron open={open === 'drop'} />
           </button>
+          {profile && (
+            <SavedAddressBar userId={profile.id} drop={drop} addr={addr} onUse={(pl, ad) => { setDrop(pl); setAddr(ad); setOpen(null); setLocError(null); }} />
+          )}
           {open === 'drop' && placePanel('drop', drop, setDrop)}
 
           <button type="button" className="co-row" onClick={() => toggle('address')} aria-expanded={open === 'address'}>
