@@ -29,7 +29,12 @@ export interface Order {
   drop_building: string | null;
   drop_floor: string | null;
   drop_unit: string | null;
-  order_kind: 'send' | 'collect';
+  order_kind: 'send' | 'collect' | 'shop';
+  shop_store: string | null;
+  shopping_list: string | null;
+  shopping_budget_kes: number | null;
+  shopping_substitution: 'call' | 'similar' | 'skip' | null;
+  shopping_fee_kes: number | null;
   collection_details: string | null;
   pickup_contact_phone: string | null;
   fulfilment: 'delivery' | 'pickup';
@@ -120,3 +125,9 @@ export const PICKUP_STATUS_LABEL: Record<OrderStatus, string> = {
 export function statusLabel(o: { status: OrderStatus; fulfilment?: string | null }): string {
   return o.fulfilment === 'pickup' ? PICKUP_STATUS_LABEL[o.status] : STATUS_LABEL[o.status];
 }
+
+export const SUBST_LABEL: Record<'call' | 'similar' | 'skip', string> = {
+  call: 'Call me',
+  similar: 'Pick a similar item',
+  skip: 'Skip it',
+};

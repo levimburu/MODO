@@ -12,3 +12,8 @@ alter table public.orders
 
 -- Place type (migration orders_drop_kind): orders.drop_kind in ('house','apartment','building','pin'),
 -- p_drop_kind added to place_restaurant_order, and guard_order_update locks it.
+
+-- Shop for me (migration orders_shop_for_me): order_kind 'shop', shop_store, shopping_list,
+-- shopping_budget_kes (200..5000), shopping_substitution (call/similar/skip), shopping_fee_kes.
+-- Trigger set_order_shopping sets the fee (10% of budget, minimum 100) and forces item_type = 'shopping'.
+-- guard_order_update locks all of these after the order is placed.

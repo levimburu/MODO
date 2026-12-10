@@ -801,3 +801,19 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .pp-sub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: #64748b; }
 .tablewrap td:nth-child(2) { min-width: 230px; max-width: 320px; }
 .tablewrap td:nth-child(2) small { font-size: 12px; line-height: 1.4; margin-top: 4px; }
+
+/* Shopping */
+.sh { padding: 0 16px 8px; }
+.sh-bar { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.sh-bar h1 { margin: 0; font-size: 20px; font-weight: 800; }
+.sh-lead { margin: 4px 0 6px; color: #475569; font-size: 14.5px; line-height: 1.5; }
+.sh-h { margin: 20px 0 10px; font-size: 16px; font-weight: 800; }
+.sh-list { display: grid; gap: 10px; }
+.sh-card { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(11, 18, 32, .05), 0 6px 18px rgba(11, 18, 32, .06); text-decoration: none; color: var(--ink); }
+.sh-card:active { background: #fff8f3; }
+.sh-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sh-txt b { font-size: 16px; }
+.sh-txt small { color: #64748b; font-size: 13px; }
+.sh-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.sh-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #334155; }
+.sh-steps b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #ffedd5; color: #c2410c; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }

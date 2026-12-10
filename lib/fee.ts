@@ -16,3 +16,11 @@ export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: numbe
 export function estimateFee(km: number): number {
   return Math.max(MIN_FEE, Math.round((BASE_FEE + PER_KM * km) / 10) * 10);
 }
+
+// "Shop for me": the rider's shopping fee and the budget limits. The database sets the real
+// shopping fee (function set_order_shopping); keep these numbers in step with it.
+export const SHOP_MIN = 200;
+export const SHOP_MAX = 5000;
+export function shoppingFee(budget: number): number {
+  return Math.max(100, Math.round((budget * 0.1) / 10) * 10);
+}

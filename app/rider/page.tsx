@@ -1,5 +1,6 @@
 'use client';
 
+import { SUBST_LABEL } from '@/lib/types';
 import { addressSummary } from '@/components/AddressFields';
 import OrderItems from '@/components/OrderItems';
 
@@ -161,6 +162,13 @@ export default function RiderPage() {
               <span className="chip">{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</span>
             </div>
             {o.restaurant_id && <OrderItems orderId={o.id} itemsTotal={o.items_total_kes} />}
+            {o.order_kind === 'shop' && (
+              <div className="muted" style={{ whiteSpace: 'pre-wrap' }}>
+                <b>Shop at {o.shop_store}</b> · budget KES {o.shopping_budget_kes}
+                {'\n'}{o.shopping_list}
+                {'\n'}If out of stock: {o.shopping_substitution ? SUBST_LABEL[o.shopping_substitution] : 'Call me'}
+              </div>
+            )}
             {o.order_kind === 'collect' && <p className="muted"><b>Collect parcel</b>{o.collection_details ? ` · ${o.collection_details}` : ''}</p>}
             {o.pickup_contact_phone && <p className="muted">Pickup contact: <a href={`tel:${o.pickup_contact_phone}`} style={{ color: 'inherit' }}>{o.pickup_contact_phone}</a></p>}
             {o.notes && <p className="muted">Note: {o.notes}</p>}

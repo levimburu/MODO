@@ -1,5 +1,6 @@
 'use client';
 
+import { SUBST_LABEL } from '@/lib/types';
 import { addressSummary } from '@/components/AddressFields';
 import OrderItems from '@/components/OrderItems';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -189,6 +190,13 @@ export default function TrackPage() {
               {!isPickup && order.distance_km !== null && <span className="chip light">{order.distance_km} km</span>}
             </div>
             {order.restaurant_id && <OrderItems orderId={order.id} itemsTotal={order.items_total_kes} />}
+            {order.order_kind === 'shop' && (
+              <div className="muted" style={{ whiteSpace: 'pre-wrap' }}>
+                <b>Shopping at {order.shop_store}</b> · budget KES {order.shopping_budget_kes} · shopping fee KES {order.shopping_fee_kes}
+                {'\n'}{order.shopping_list}
+                {'\n'}If out of stock: {order.shopping_substitution ? SUBST_LABEL[order.shopping_substitution] : 'Call me'}
+              </div>
+            )}
             {order.order_kind === 'collect' && <p className="muted"><b>Collect parcel</b>{order.collection_details ? ` · ${order.collection_details}` : ''}</p>}
             {order.notes && <p className="muted">Note: {order.notes}</p>}
 

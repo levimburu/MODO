@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import { ALL_PLACES, KITALE_CENTER, PICKUP_POINTS, PLACES, Place } from '@/lib/places';
-import { distanceKm, estimateFee } from '@/lib/fee';
+import { distanceKm, estimateFee, SHOP_MAX, SHOP_MIN, shoppingFee } from '@/lib/fee';
+import { Store, storeBySlug } from '@/lib/stores';
+import { SUBST_LABEL } from '@/lib/types';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
 import PlacePicker from '@/components/PlacePicker';
 import AddressFields, { addressSummary, EMPTY_ADDRESS, AddressValue } from '@/components/AddressFields';
@@ -69,7 +71,11 @@ export default function RequestPage() {
   const [recPhone, setRecPhone] = useState('');
   const [addr, setAddr] = useState<AddressValue>(EMPTY_ADDRESS);
   const [phone, setPhone] = useState('');
-  const [mode, setMode] = useState<'send' | 'collect'>('send');
+  const [mode, setMode] = useState<'send' | 'collect' | 'shop'>('send');
+  const [store, setStore] = useState<Store | null>(null);
+  const [list, setList] = useState('');
+  const [budget, setBudget] = useState('');
+  const [subst, setSubst] = useState<'call' | 'similar' | 'skip'>('call');
   const [colCode, setColCode] = useState('');
   const [colName, setColName] = useState('');
   const [pickPhone, setPickPhone] = useState('');
@@ -81,6 +87,12 @@ export default function RequestPage() {
   // Pre-fill from "Repeat" and from the category bubbles on the home screen.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    const st = q.get('mode') === 'shop' ? storeBySlug(q.get('store')) : null;
+    if (st) {
+      setMode('shop');
+      setStore(st);
+      setPickup(st.place);
+    }
     const t = q.get('type') as ItemType | null;
     if (t && t in ITEM_LABEL) setItem(t);
     const pl = q.get('pl');
@@ -152,7 +164,10 @@ export default function RequestPage() {
 
   const needsPhone = !!profile && !profile.phone;
   const collect = mode === 'collect';
-  const ready = !!pickup && !!drop && (!collect || colCode.trim().length > 0) && (!needsPhone || phone.trim().length >= 9);
+  const shop = mode === 'shop' && !!store;
+  const budgetNum = Number(budget);
+  const shopOk = !shop || (list.trim().length > 0 && Number.isFinite(budgetNum) && budgetNum >= SHOP_MIN && budgetNum <= SHOP_MAX);
+  const ready = !!pickup && !!drop && (!collect || colCode.trim().length > 0) && shopOk && (!needsPhone || phone.trim().length >= 9);
 
   function switchMode(m: 'send' | 'collect') {
     setMode(m);
@@ -188,7 +203,11 @@ export default function RequestPage() {
         drop_label: drop.label,
         drop_lat: drop.lat,
         drop_lng: drop.lng,
-        item_type: item,
+        item_type: shop ? 'shopping' : item,
+        shop_store: shop ? store!.name : null,
+        shopping_list: shop ? list.trim() : null,
+        shopping_budget_kes: shop ? budgetNum : null,
+        shopping_substitution: shop ? subst : null,
         notes: notes.trim() || null,
         payment_method: payment,
         recipient_name: collect ? null : recName.trim() || null,
@@ -198,7 +217,7 @@ export default function RequestPage() {
         drop_building: addr.building.trim() || null,
         drop_floor: addr.floor.trim() || null,
         drop_unit: addr.unit.trim() || null,
-        order_kind: mode,
+        order_kind: shop ? 'shop' : mode,
         collection_details: collect ? [`Order no / code: ${colCode.trim()}`, colName.trim() && `Name on order: ${colName.trim()}`].filter(Boolean).join(' · ') : null,
         pickup_contact_phone: (collect ? pickPhone.trim() || profile!.phone || phone.trim() : pickPhone.trim()) || null,
       })
@@ -241,14 +260,37 @@ export default function RequestPage() {
       <form className="co" onSubmit={submit}>
         <header className="co-bar">
           <Link href="/orders" className="co-back" aria-label="Back"><BackIcon /></Link>
-          <h1>New delivery</h1>
+          <h1>{shop ? `Shop at ${store!.name}` : 'New delivery'}</h1>
         </header>
 
+        {!shop && (
         <div className="rs-seg co-seg" role="tablist" aria-label="What do you need?">
           <button type="button" role="tab" aria-selected={!collect} className={!collect ? 'on' : ''} onClick={() => switchMode('send')}>Send parcel</button>
           <button type="button" role="tab" aria-selected={collect} className={collect ? 'on' : ''} onClick={() => switchMode('collect')}>Collect parcel</button>
         </div>
+        )}
 
+        {shop && (
+          <section className="co-sec">
+            <h2>Your shopping list</h2>
+            <div className="co-panel" style={{ margin: 0 }}>
+              <label htmlFor="sl">What should the rider buy?</label>
+              <textarea id="sl" rows={6} value={list} onChange={(e) => setList(e.target.value)} maxLength={1000} placeholder={'2 kg sugar\n1 litre milk\nBread, sliced'} />
+              <p className="co-hint">One item per line. Add the brand and size so the rider picks the right one.</p>
+              <label htmlFor="sb">Your budget (KES)</label>
+              <input id="sb" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^0-9]/g, ''))} maxLength={5} placeholder="e.g. 1500" autoComplete="off" />
+              <p className="co-hint">The most you want to spend on groceries, from KES {SHOP_MIN} to KES {SHOP_MAX.toLocaleString()}. The rider will not go over it without asking you.</p>
+              <label>If something is out of stock</label>
+              <div role="radiogroup" aria-label="If something is out of stock">
+                {(['call', 'similar', 'skip'] as const).map((k) => (
+                  <button key={k} type="button" role="radio" aria-checked={subst === k} className={subst === k ? 'co-choice on' : 'co-choice'} onClick={() => setSubst(k)}>{SUBST_LABEL[k]}</button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {!shop && (
         <section className="co-sec">
           <h2>Your order</h2>
           <button type="button" className="co-row" onClick={() => toggle('order')} aria-expanded={open === 'order'}>
@@ -274,6 +316,7 @@ export default function RequestPage() {
             </div>
           )}
         </section>
+        )}
 
         <section className="co-sec">
           <h2>Delivery details</h2>
@@ -281,16 +324,25 @@ export default function RequestPage() {
             <Map pins={pins} line={pickup && drop ? [[pickup.lat, pickup.lng], [drop.lat, drop.lng]] : undefined} onPick={pickFromMap} height={190} />
           </div>
 
-          <button type="button" className="co-row" onClick={() => toggle('pickup')} aria-expanded={open === 'pickup'}>
-            <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
-            <span className="co-txt"><small className="lbl">{collect ? 'Collect from' : 'Where from?'}</small><b className={pickup ? '' : 'none'}>{pickup ? pickup.label : 'No address set'}</b></span>
-            <Chevron open={open === 'pickup'} />
-          </button>
-          {open === 'pickup' && placePanel('pickup', pickup, setPickup)}
+          {shop ? (
+            <div className="co-row">
+              <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
+              <span className="co-txt"><small className="lbl">Buy at</small><b>{store!.name}, Kitale</b></span>
+            </div>
+          ) : (
+            <>
+              <button type="button" className="co-row" onClick={() => toggle('pickup')} aria-expanded={open === 'pickup'}>
+                <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
+                <span className="co-txt"><small className="lbl">{collect ? 'Collect from' : 'Where from?'}</small><b className={pickup ? '' : 'none'}>{pickup ? pickup.label : 'No address set'}</b></span>
+                <Chevron open={open === 'pickup'} />
+              </button>
+              {open === 'pickup' && placePanel('pickup', pickup, setPickup)}
+            </>
+          )}
 
           <button type="button" className="co-row" onClick={() => toggle('drop')} aria-expanded={open === 'drop'}>
             <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
-            <span className="co-txt"><small className="lbl">{collect ? 'Deliver to me at' : 'Where to?'}</small><b className={drop ? '' : 'none'}>{drop ? drop.label : 'No address set'}</b></span>
+            <span className="co-txt"><small className="lbl">{collect || shop ? 'Deliver to me at' : 'Where to?'}</small><b className={drop ? '' : 'none'}>{drop ? drop.label : 'No address set'}</b></span>
             <Chevron open={open === 'drop'} />
           </button>
           {open === 'drop' && placePanel('drop', drop, setDrop)}
@@ -304,7 +356,7 @@ export default function RequestPage() {
 
           {outside && <p className="error" role="alert">One of these places is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
 
-          {collect ? (
+          {shop ? null : collect ? (
             <>
               <button type="button" className="co-row" onClick={() => toggle('collect')} aria-expanded={open === 'collect'}>
                 <span className="co-ic"><GiftIcon /></span>
@@ -330,7 +382,7 @@ export default function RequestPage() {
             </>
           )}
 
-          {!collect && (<>
+          {!collect && !shop && (<>
           <button type="button" className="co-row" onClick={() => toggle('someone')} aria-expanded={open === 'someone'}>
             <span className="co-ic"><GiftIcon /></span>
             <span className="co-txt"><b>Sending to someone else?</b><small>{recName || recPhone ? `${recName} ${recPhone}`.trim() : 'Add their details to help the rider'}</small></span>
@@ -382,10 +434,12 @@ export default function RequestPage() {
           <h2>Summary</h2>
           <div className="co-line"><span>Distance</span><b>{km !== null ? `${km.toFixed(1)} km` : '-'}</b></div>
           <div className="co-line"><span>Delivery fee</span><b>{fee !== null ? `KES ${fee}` : '-'}</b></div>
-          <div className="co-line total"><span>Total to pay</span><b>{fee !== null ? `KES ${fee}` : '-'}</b></div>
+          {shop && <div className="co-line"><span>Shopping fee</span><b>{budgetNum >= SHOP_MIN ? `KES ${shoppingFee(budgetNum)}` : '-'}</b></div>}
+          <div className="co-line total"><span>{shop ? 'Fees to pay' : 'Total to pay'}</span><b>{fee !== null && (!shop || budgetNum >= SHOP_MIN) ? `KES ${fee + (shop ? shoppingFee(budgetNum) : 0)}` : '-'}</b></div>
+          {shop && <p className="co-hint" style={{ margin: '8px 0 0' }}>The groceries are paid on delivery at the price on the receipt, up to your budget of KES {budgetNum >= SHOP_MIN ? budgetNum.toLocaleString() : '…'}.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="co-pay" type="submit" disabled={busy || !ready}>
-            {busy ? 'Requesting…' : !pickup || !drop ? 'Set both places to continue' : 'Request delivery'}
+            {busy ? 'Requesting…' : !pickup || !drop ? 'Set both places to continue' : shop && !shopOk ? 'Add your list and budget' : shop ? 'Request shopping' : 'Request delivery'}
           </button>
         </section>
       </form>
