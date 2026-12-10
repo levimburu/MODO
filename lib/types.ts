@@ -22,6 +22,8 @@ export interface Order {
   drop_lng: number;
   item_type: ItemType;
   notes: string | null;
+  recipient_name: string | null;
+  recipient_phone: string | null;
   distance_km: number | null;
   fee_kes: number | null;
   payment_method: 'cash' | 'mpesa';

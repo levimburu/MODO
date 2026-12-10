@@ -157,6 +157,9 @@ export default function RiderPage() {
               <span className="chip">{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</span>
             </div>
             {o.notes && <p className="muted">Note: {o.notes}</p>}
+            {(o.recipient_name || o.recipient_phone) && (
+              <p className="muted">Receiver: {o.recipient_name}{o.recipient_phone && <> · <a href={`tel:${o.recipient_phone}`} style={{ color: 'inherit' }}>{o.recipient_phone}</a></>}</p>
+            )}
             <button type="button" className="btn primary big block" style={{ marginTop: 14 }} onClick={() => advance(o)}>
               {o.status === 'assigned' ? 'Picked up' : 'Delivered'}
             </button>

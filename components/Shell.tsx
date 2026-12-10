@@ -20,9 +20,10 @@ interface ShellProps {
   wide?: boolean;
   flush?: boolean;
   bare?: boolean; // the page draws its own header (customer home)
+  notabs?: boolean; // hide the bottom tab bar (checkout flow)
 }
 
-export default function Shell({ profile, children, wide, flush, bare }: ShellProps) {
+export default function Shell({ profile, children, wide, flush, bare, notabs }: ShellProps) {
   const router = useRouter();
   const path = usePathname();
   const isDispatcher = profile.role === 'dispatcher';
@@ -34,7 +35,9 @@ export default function Shell({ profile, children, wide, flush, bare }: ShellPro
   }
 
   const tabs =
-    profile.role === 'customer'
+    notabs
+      ? []
+      : profile.role === 'customer'
       ? [
           { href: '/orders', label: 'Home', icon: <IconHome size={24} />, on: path === '/orders' || path.startsWith('/track') },
           { href: '/request', label: 'Request', icon: <IconPlus size={24} color="#0B1220" />, on: path === '/request', fab: true },

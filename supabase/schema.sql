@@ -165,3 +165,6 @@ grant execute on function public.is_dispatcher() to authenticated;
 -- Live updates
 alter publication supabase_realtime add table public.orders;
 alter publication supabase_realtime add table public.rider_locations;
+
+-- Receiver details for "sending to someone else"
+alter table public.orders add column if not exists recipient_name text, add column if not exists recipient_phone text;

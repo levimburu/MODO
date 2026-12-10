@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
@@ -13,6 +14,7 @@ import { IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 import type { Pin } from '@/components/MapInner';
 
 type Target = 'pickup' | 'drop';
+type Section = 'order' | 'pickup' | 'drop' | 'someone' | 'pay' | null;
 
 const SERVICE_RADIUS_KM = 25;
 
@@ -36,22 +38,39 @@ async function nameFor(lat: number, lng: number): Promise<string | null> {
   }
 }
 
+const Chevron = ({ open }: { open: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform .15s' }}>
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
+const WalletIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" /><path d="M3 10h18M16 15h2" /></svg>
+);
+const GiftIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2" /><path d="M3 13h18M12 9v11M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z" /></svg>
+);
+const BackIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+);
+
 export default function RequestPage() {
   const router = useRouter();
   const { profile, error: profileError } = useProfile(['customer']);
   const [pickup, setPickup] = useState<Place | null>(PLACES[0]);
   const [drop, setDrop] = useState<Place | null>(null);
-  const [target, setTarget] = useState<Target>('drop');
+  const [open, setOpen] = useState<Section>(null);
   const [item, setItem] = useState<ItemType>('parcel');
   const [notes, setNotes] = useState('');
   const [payment, setPayment] = useState<'cash' | 'mpesa'>('mpesa');
+  const [recName, setRecName] = useState('');
+  const [recPhone, setRecPhone] = useState('');
+  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [locating, setLocating] = useState<Target | null>(null);
   const [locError, setLocError] = useState<string | null>(null);
-  const [phone, setPhone] = useState('');
 
-  // Pre-fill from "Repeat" and from the type tiles on the home screen.
+  // Pre-fill from "Repeat" and from the category bubbles on the home screen.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const t = q.get('type') as ItemType | null;
@@ -75,7 +94,6 @@ export default function RequestPage() {
 
   const km = pickup && drop ? distanceKm(pickup.lat, pickup.lng, drop.lat, drop.lng) : null;
   const fee = km !== null ? estimateFee(km) : null;
-
   const outside = [pickup, drop].some((p) => p && distanceKm(p.lat, p.lng, KITALE_CENTER.lat, KITALE_CENTER.lng) > SERVICE_RADIUS_KM);
 
   // Sets a point right away, then swaps in a street name when one is found.
@@ -86,9 +104,12 @@ export default function RequestPage() {
     if (name) setter((p) => (p && p.lat === lat && p.lng === lng ? { ...p, label: name } : p));
   }
 
+  // A tap on the map sets whichever place row is open; Where to? when none is.
   function pickFromMap(lat: number, lng: number) {
     setLocError(null);
-    placePoint(target, lat, lng, 'Pin on map');
+    const t: Target = open === 'pickup' ? 'pickup' : 'drop';
+    if (open !== 'pickup' && open !== 'drop') setOpen('drop');
+    placePoint(t, lat, lng, 'Pin on map');
   }
 
   function locateMe(t: Target) {
@@ -115,13 +136,22 @@ export default function RequestPage() {
     );
   }
 
+  // Arriving from the home screen's "current location" pill.
+  useEffect(() => {
+    if (profile && new URLSearchParams(window.location.search).get('loc') === 'pickup') locateMe('pickup');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
+
+  const needsPhone = !!profile && !profile.phone;
+  const ready = !!pickup && !!drop && (!needsPhone || phone.trim().length >= 9);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!pickup || !drop) return;
     setBusy(true);
     setError(null);
     // Google sign-ups have no phone yet: save it so the rider can call.
-    if (!profile?.phone) {
+    if (needsPhone) {
       const { error: pErr } = await supabase().from('profiles').update({ phone: phone.trim() }).eq('id', profile!.id);
       if (pErr) {
         setBusy(false);
@@ -141,6 +171,8 @@ export default function RequestPage() {
         item_type: item,
         notes: notes.trim() || null,
         payment_method: payment,
+        recipient_name: recName.trim() || null,
+        recipient_phone: recPhone.trim() || null,
       })
       .select('id')
       .single();
@@ -152,103 +184,140 @@ export default function RequestPage() {
     router.push(`/track/${data.id}`);
   }
 
-  // Arriving from the home screen's "current location" row.
-  useEffect(() => {
-    if (profile && new URLSearchParams(window.location.search).get('loc') === 'pickup') locateMe('pickup');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile]);
-
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 
-  const placeSelect = (value: Place | null, set: (p: Place | null) => void, id: string) => (
-    <select
-      id={id}
-      value={value && PLACES.some((p) => p.label === value.label) ? value.label : ''}
-      onChange={(e) => set(PLACES.find((p) => p.label === e.target.value) ?? null)}
-    >
-      <option value="">{value ? value.label : 'Choose a place, use your location, or tap the map'}</option>
-      {PLACES.map((p) => (
-        <option key={p.label} value={p.label}>{p.label}</option>
-      ))}
-    </select>
-  );
-
-  const locateBtn = (t: Target) => (
-    <button type="button" className="btn small outline" style={{ marginTop: 8 }} onClick={() => locateMe(t)} disabled={locating !== null}>
-      <IconPin size={16} color="#c2410c" />
-      {locating === t ? 'Finding you…' : 'Use my current location'}
-    </button>
-  );
-
+  const toggle = (s: Section) => setOpen(open === s ? null : s);
+  const ItemIcon = ITEM_ICON[item];
   const types = Object.keys(ITEM_LABEL) as ItemType[];
 
-  return (
-    <Shell profile={profile}>
-      <h1>Where should we deliver?</h1>
-      <form onSubmit={submit}>
-        <div className="card">
-          <label htmlFor="pickup" style={{ marginTop: 0 }}>Pickup</label>
-          {placeSelect(pickup, setPickup, 'pickup')}
-          {locateBtn('pickup')}
-          <label htmlFor="drop">Drop-off</label>
-          {placeSelect(drop, setDrop, 'drop')}
-          {locateBtn('drop')}
-          {locError && <p className="error" role="alert">{locError}</p>}
-          {outside && <p className="error" role="alert">One of these points is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
-          <div className="row nowrap" style={{ margin: '14px 0 10px' }}>
-            <span className="muted grow">Or tap the map to set:</span>
-            <button type="button" className={target === 'pickup' ? 'btn small primary' : 'btn small'} onClick={() => setTarget('pickup')}>Pickup</button>
-            <button type="button" className={target === 'drop' ? 'btn small primary' : 'btn small'} onClick={() => setTarget('drop')}>Drop-off</button>
-          </div>
-          <div className="mapwrap round">
-            <Map pins={pins} line={pickup && drop ? [[pickup.lat, pickup.lng], [drop.lat, drop.lng]] : undefined} onPick={pickFromMap} height={280} />
-          </div>
-        </div>
+  const placePanel = (t: Target, value: Place | null, set: (p: Place | null) => void) => (
+    <div className="co-panel">
+      <button type="button" className="co-locate" onClick={() => locateMe(t)} disabled={locating !== null}>
+        <IconPin size={18} color="#c2410c" />
+        {locating === t ? 'Finding you…' : 'Use my current location'}
+      </button>
+      <label htmlFor={`sel-${t}`}>Or pick a place</label>
+      <select id={`sel-${t}`} value={value && PLACES.some((p) => p.label === value.label) ? value.label : ''} onChange={(e) => set(PLACES.find((p) => p.label === e.target.value) ?? null)}>
+        <option value="">{value ? value.label : 'Choose a place'}</option>
+        {PLACES.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
+      </select>
+      <p className="co-hint">You can also tap the map above to drop a pin.</p>
+      {locError && <p className="error" role="alert">{locError}</p>}
+    </div>
+  );
 
-        <div className="card">
-          <h3>What are we sending?</h3>
-          <div className="tiles" role="radiogroup" aria-label="Item type">
-            {types.map((k) => {
-              const Icon = ITEM_ICON[k];
-              return (
-                <button key={k} type="button" role="radio" aria-checked={item === k} className={item === k ? 'tile sel' : 'tile'} onClick={() => setItem(k)}>
-                  <span className={`ic c-${k}`}><Icon size={28} color={ITEM_COLOR[k]} /></span>
-                  {ITEM_LABEL[k]}
-                </button>
-              );
-            })}
+  return (
+    <Shell profile={profile} bare notabs>
+      <form className="co" onSubmit={submit}>
+        <header className="co-bar">
+          <Link href="/orders" className="co-back" aria-label="Back"><BackIcon /></Link>
+          <h1>New delivery</h1>
+        </header>
+
+        <section className="co-sec">
+          <h2>Your order</h2>
+          <button type="button" className="co-row" onClick={() => toggle('order')} aria-expanded={open === 'order'}>
+            <span className="co-ic"><ItemIcon size={24} color={ITEM_COLOR[item]} /></span>
+            <span className="co-txt"><b>{ITEM_LABEL[item]}</b><small>{notes.trim() || 'Add what you are sending'}</small></span>
+            <Chevron open={open === 'order'} />
+          </button>
+          {open === 'order' && (
+            <div className="co-panel">
+              <div className="co-types" role="radiogroup" aria-label="Item type">
+                {types.map((k) => {
+                  const Icon = ITEM_ICON[k];
+                  return (
+                    <button key={k} type="button" role="radio" aria-checked={item === k} className={item === k ? 'co-type on' : 'co-type'} onClick={() => setItem(k)}>
+                      <span className={`c-${k}`}><Icon size={24} color={ITEM_COLOR[k]} /></span>
+                      {ITEM_LABEL[k]}
+                    </button>
+                  );
+                })}
+              </div>
+              <label htmlFor="notes">Notes for the rider (optional)</label>
+              <textarea id="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What it is, gate colour, who to ask for" />
+            </div>
+          )}
+        </section>
+
+        <section className="co-sec">
+          <h2>Delivery details</h2>
+          <div className="co-map">
+            <Map pins={pins} line={pickup && drop ? [[pickup.lat, pickup.lng], [drop.lat, drop.lng]] : undefined} onPick={pickFromMap} height={190} />
           </div>
-          {!profile.phone && (
-            <>
+
+          <button type="button" className="co-row" onClick={() => toggle('pickup')} aria-expanded={open === 'pickup'}>
+            <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
+            <span className="co-txt"><small className="lbl">Where from?</small><b className={pickup ? '' : 'none'}>{pickup ? pickup.label : 'No address set'}</b></span>
+            <Chevron open={open === 'pickup'} />
+          </button>
+          {open === 'pickup' && placePanel('pickup', pickup, setPickup)}
+
+          <button type="button" className="co-row" onClick={() => toggle('drop')} aria-expanded={open === 'drop'}>
+            <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
+            <span className="co-txt"><small className="lbl">Where to?</small><b className={drop ? '' : 'none'}>{drop ? drop.label : 'No address set'}</b></span>
+            <Chevron open={open === 'drop'} />
+          </button>
+          {open === 'drop' && placePanel('drop', drop, setDrop)}
+
+          {outside && <p className="error" role="alert">One of these places is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
+
+          <button type="button" className="co-row" onClick={() => toggle('someone')} aria-expanded={open === 'someone'}>
+            <span className="co-ic"><GiftIcon /></span>
+            <span className="co-txt"><b>Sending to someone else?</b><small>{recName || recPhone ? `${recName} ${recPhone}`.trim() : 'Add their details to help the rider'}</small></span>
+            <Chevron open={open === 'someone'} />
+          </button>
+          {open === 'someone' && (
+            <div className="co-panel">
+              <label htmlFor="rn">Receiver&apos;s name</label>
+              <input id="rn" value={recName} onChange={(e) => setRecName(e.target.value)} autoComplete="off" />
+              <label htmlFor="rp">Receiver&apos;s phone</label>
+              <input id="rp" type="tel" value={recPhone} onChange={(e) => setRecPhone(e.target.value)} placeholder="07XX XXX XXX" autoComplete="off" />
+            </div>
+          )}
+        </section>
+
+        <section className="co-sec">
+          <h2>Delivery option</h2>
+          <div className="co-opt on">
+            <b>Standard</b>
+            <small>As soon as a rider is free</small>
+          </div>
+        </section>
+
+        <section className="co-sec">
+          <h2>Payment method</h2>
+          <button type="button" className="co-row" onClick={() => toggle('pay')} aria-expanded={open === 'pay'}>
+            <span className="co-ic"><WalletIcon /></span>
+            <span className="co-txt"><b>{payment === 'mpesa' ? 'M-Pesa' : 'Cash'}</b><small>Pay the rider on arrival</small></span>
+            <Chevron open={open === 'pay'} />
+          </button>
+          {open === 'pay' && (
+            <div className="co-panel" role="radiogroup" aria-label="Payment method">
+              <button type="button" role="radio" aria-checked={payment === 'mpesa'} className={payment === 'mpesa' ? 'co-choice on' : 'co-choice'} onClick={() => { setPayment('mpesa'); setOpen(null); }}>M-Pesa</button>
+              <button type="button" role="radio" aria-checked={payment === 'cash'} className={payment === 'cash' ? 'co-choice on' : 'co-choice'} onClick={() => { setPayment('cash'); setOpen(null); }}>Cash</button>
+            </div>
+          )}
+          {needsPhone && (
+            <div className="co-panel" style={{ marginTop: 8 }}>
               <label htmlFor="phone">Your phone number</label>
               <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" placeholder="07XX XXX XXX" />
-              <p className="muted" style={{ margin: '6px 0 0' }}>So the rider can call you.</p>
-            </>
-          )}
-          <label htmlFor="notes">Notes for the rider (optional)</label>
-          <textarea id="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Gate colour, who to ask for, call on arrival" />
-          <label>How will you pay?</label>
-          <div className="row nowrap" role="radiogroup" aria-label="Payment method">
-            <button type="button" role="radio" aria-checked={payment === 'mpesa'} className={payment === 'mpesa' ? 'btn primary grow' : 'btn grow'} onClick={() => setPayment('mpesa')}>M-Pesa</button>
-            <button type="button" role="radio" aria-checked={payment === 'cash'} className={payment === 'cash' ? 'btn primary grow' : 'btn grow'} onClick={() => setPayment('cash')}>Cash</button>
-          </div>
-          <p className="muted" style={{ marginBottom: 0 }}>You pay the rider when your delivery arrives.</p>
-        </div>
-
-        <div className="card dark">
-          <div className="row between">
-            <div>
-              <div className="muted">Estimated fee</div>
-              <div className="big-num" style={{ fontSize: 34 }}>{fee !== null ? `KES ${fee}` : '—'}</div>
+              <p className="co-hint">So the rider can call you.</p>
             </div>
-            <div className="muted">{km !== null ? `About ${km.toFixed(1)} km` : 'Pick both places'}</div>
-          </div>
+          )}
+        </section>
+
+        <section className="co-sum">
+          <h2>Summary</h2>
+          <div className="co-line"><span>Distance</span><b>{km !== null ? `${km.toFixed(1)} km` : '-'}</b></div>
+          <div className="co-line"><span>Delivery fee</span><b>{fee !== null ? `KES ${fee}` : '-'}</b></div>
+          <div className="co-line total"><span>Total to pay</span><b>{fee !== null ? `KES ${fee}` : '-'}</b></div>
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn primary big block" type="submit" disabled={busy || !pickup || !drop} style={{ marginTop: 16 }}>
-            {busy ? 'Requesting…' : 'Request delivery'}
+          <button className="co-pay" type="submit" disabled={busy || !ready}>
+            {busy ? 'Requesting…' : !pickup || !drop ? 'Set both places to continue' : 'Request delivery'}
           </button>
-        </div>
+        </section>
       </form>
     </Shell>
   );
