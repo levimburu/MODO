@@ -75,6 +75,8 @@ export interface Restaurant {
   prep_min: number;
   is_active: boolean;
   is_demo: boolean;
+  logo_url: string | null;
+  cover_url: string | null;
 }
 
 export interface MenuItem {
@@ -86,6 +88,7 @@ export interface MenuItem {
   price_kes: number;
   is_available: boolean;
   sort: number;
+  image_url: string | null;
 }
 
 export interface OrderItem {

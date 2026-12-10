@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -9,7 +11,7 @@ import { useCart } from '@/lib/cart';
 import type { MenuItem, Restaurant } from '@/lib/types';
 import Shell from '@/components/Shell';
 import RestAvatar, { colorFor } from '@/components/Avatar';
-import { CAT_ART } from '@/components/CatArt';
+import FoodArt from '@/components/FoodArt';
 
 const Back = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -48,16 +50,19 @@ export default function RestaurantPage() {
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 
-  const Art = CAT_ART.food;
-
   return (
     <Shell profile={profile} bare notabs>
       <div className="rs">
         <header className="rs-hero" style={{ background: rest ? `linear-gradient(160deg, ${colorFor(rest.name)}, #0b1220)` : '#0b1220' }}>
           <Link href="/discover" className="co-back" aria-label="Back"><Back /></Link>
           {rest && (
+            <div className="rs-cluster" aria-hidden="true">
+              {items.slice(0, 3).map((i) => <span key={i.id}><FoodArt name={i.name} /></span>)}
+            </div>
+          )}
+          {rest && (
             <div className="rs-id">
-              <RestAvatar name={rest.name} size={72} />
+              <RestAvatar name={rest.name} size={84} logoUrl={rest.logo_url} />
               <div>
                 <h1>{rest.name}</h1>
                 <p>{rest.tagline ?? rest.cuisine ?? ''}</p>
@@ -89,7 +94,7 @@ export default function RestaurantPage() {
                     {i.description && <small>{i.description}</small>}
                     <span className="rs-price">KES {i.price_kes}</span>
                   </div>
-                  <div className="rs-thumb"><Art /></div>
+                  <div className="rs-thumb">{i.image_url ? <img src={i.image_url} alt="" /> : <FoodArt name={i.name} />}</div>
                   {qty === 0 ? (
                     <button type="button" className="rs-add" onClick={() => cart.setQty(i.id, 1)} aria-label={`Add ${i.name}`}>+</button>
                   ) : (

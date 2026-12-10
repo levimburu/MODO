@@ -105,3 +105,9 @@ begin
 end $$;
 revoke all on function public.place_restaurant_order(bigint, jsonb, text, double precision, double precision, text, text, text, text) from public, anon;
 grant execute on function public.place_restaurant_order(bigint, jsonb, text, double precision, double precision, text, text, text, text) to authenticated;
+
+-- Logos and photos (already applied). Real files go in public/restaurants/, then e.g.:
+--   update public.restaurants set logo_url = '/restaurants/mimi-house.png' where slug = 'mimi-house';
+--   update public.menu_items set image_url = '/restaurants/chips.jpg' where id = 1;
+alter table public.restaurants add column if not exists logo_url text, add column if not exists cover_url text;
+alter table public.menu_items add column if not exists image_url text;

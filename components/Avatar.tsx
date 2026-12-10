@@ -1,4 +1,6 @@
-// A restaurant's mark until it has a real logo: its initials on a colour picked from its name.
+/* eslint-disable @next/next/no-img-element */
+// A restaurant's logo tile. Shows the real logo when logo_url is set; otherwise a
+// placeholder tile in the same shape: a coloured monogram and the name.
 const COLORS = ['#F97316', '#0F766E', '#7C3AED', '#E11D48', '#2563EB', '#CA8A04'];
 
 export function colorFor(name: string) {
@@ -7,11 +9,19 @@ export function colorFor(name: string) {
   return COLORS[h % COLORS.length];
 }
 
-export default function RestAvatar({ name, size = 64 }: { name: string; size?: number }) {
+export default function RestAvatar({ name, size = 64, logoUrl }: { name: string; size?: number; logoUrl?: string | null }) {
   const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const c = colorFor(name);
   return (
-    <span className="rest-av" style={{ width: size, height: size, background: colorFor(name), fontSize: size * 0.36 }} aria-hidden="true">
-      {initials}
+    <span className="rest-logo" style={{ width: size, height: size, borderRadius: size * 0.24 }} role="img" aria-label={`${name} logo`}>
+      {logoUrl ? (
+        <img src={logoUrl} alt="" style={{ width: '82%', height: '82%', objectFit: 'contain' }} />
+      ) : (
+        <>
+          <span className="rl-mark" style={{ width: size * 0.5, height: size * 0.5, background: c, fontSize: size * 0.2 }}>{initials}</span>
+          <span className="rl-name" style={{ fontSize: Math.max(8, size * 0.135), color: c }}>{name.length > 12 ? name.slice(0, 11) + '.' : name}</span>
+        </>
+      )}
     </span>
   );
 }

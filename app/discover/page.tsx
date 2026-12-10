@@ -58,7 +58,7 @@ export default function DiscoverPage() {
           {open.length > 0 && <h2 className="gv-h">Open for orders</h2>}
           {open.map((r) => (
             <Link key={r.id} href={`/restaurant/${r.slug}`} className="dc-card">
-              <RestAvatar name={r.name} size={64} />
+              <RestAvatar name={r.name} size={72} logoUrl={r.logo_url} />
               <span className="dc-txt">
                 <b>{r.name}</b>
                 <small>{r.tagline ?? r.cuisine ?? 'Restaurant'}</small>
@@ -74,7 +74,7 @@ export default function DiscoverPage() {
           {soon.length > 0 && <h2 className="gv-h">Coming soon</h2>}
           {soon.map((r) => (
             <div key={r.id} className="dc-card soon" aria-disabled="true">
-              <RestAvatar name={r.name} size={64} />
+              <RestAvatar name={r.name} size={72} logoUrl={r.logo_url} />
               <span className="dc-txt">
                 <b>{r.name}</b>
                 <small>Joining MODO soon</small>
