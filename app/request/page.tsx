@@ -92,6 +92,10 @@ export default function RequestPage() {
       setMode('shop');
       setStore(st);
       setPickup(st.place);
+      const l = (q.get('list') || '').slice(0, 1000);
+      const b = (q.get('budget') || '').replace(/[^0-9]/g, '').slice(0, 5);
+      if (l) setList(l);
+      if (b) setBudget(b);
     }
     const t = q.get('type') as ItemType | null;
     if (t && t in ITEM_LABEL) setItem(t);

@@ -16,3 +16,8 @@ export const STORES: Store[] = [
 ];
 
 export const storeBySlug = (slug: string | null) => STORES.find((s) => s.slug === slug) ?? null;
+
+// Placeholder estimate until real delivery times are known.
+export const STORE_TIME = '30-45 min';
+export const STORE_FEE_FROM = 150;
+export const STORE_TAGLINE = 'A rider shops for you';
