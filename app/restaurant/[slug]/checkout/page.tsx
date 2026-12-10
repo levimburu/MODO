@@ -44,8 +44,13 @@ export default function RestaurantCheckout() {
   const [phone, setPhone] = useState('');
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
+  const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('mode') === 'pickup') setMode('pickup');
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -64,18 +69,19 @@ export default function RestaurantCheckout() {
   const lines = useMemo(() => menu.filter((i) => cart.qtyOf(i.id) > 0).map((i) => ({ item: i, qty: cart.qtyOf(i.id) })), [menu, cart]);
   const food = lines.reduce((s, l) => s + l.qty * l.item.price_kes, 0);
   const pickup = rest && rest.lat !== null && rest.lng !== null ? { lat: rest.lat, lng: rest.lng } : null;
-  const km = pickup && drop ? distanceKm(pickup.lat, pickup.lng, drop.lat, drop.lng) : null;
-  const fee = km !== null ? estimateFee(km) : null;
+  const isPickup = mode === 'pickup';
+  const km = !isPickup && pickup && drop ? distanceKm(pickup.lat, pickup.lng, drop.lat, drop.lng) : null;
+  const fee = isPickup ? 0 : km !== null ? estimateFee(km) : null;
   const outside = !!drop && distanceKm(drop.lat, drop.lng, KITALE_CENTER.lat, KITALE_CENTER.lng) > SERVICE_RADIUS_KM;
   const needsPhone = !!profile && !profile.phone;
-  const ready = lines.length > 0 && !!drop && fee !== null && (!needsPhone || phone.trim().length >= 9);
+  const ready = lines.length > 0 && (isPickup || !!drop) && fee !== null && (!needsPhone || phone.trim().length >= 9);
 
   const pins = useMemo<Pin[]>(() => {
     const out: Pin[] = [];
     if (pickup && rest) out.push({ id: 'p', lat: pickup.lat, lng: pickup.lng, label: `Pickup: ${rest.name}`, kind: 'pickup' });
-    if (drop) out.push({ id: 'd', lat: drop.lat, lng: drop.lng, label: `Drop-off: ${drop.label}`, kind: 'drop' });
+    if (drop && !isPickup) out.push({ id: 'd', lat: drop.lat, lng: drop.lng, label: `Drop-off: ${drop.label}`, kind: 'drop' });
     return out;
-  }, [pickup, rest, drop]);
+  }, [pickup, rest, drop, isPickup]);
 
   async function placeDrop(lat: number, lng: number, fallback: string) {
     setDrop({ label: fallback, lat, lng });
@@ -105,7 +111,7 @@ export default function RestaurantCheckout() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!rest || !drop || !ready) return;
+    if (!rest || !ready) return;
     setBusy(true);
     setError(null);
     if (needsPhone) {
@@ -119,13 +125,14 @@ export default function RestaurantCheckout() {
     const { data, error: err } = await supabase().rpc('place_restaurant_order', {
       p_restaurant: rest.id,
       p_items: lines.map((l) => ({ id: l.item.id, qty: l.qty })),
-      p_drop_label: drop.label,
-      p_drop_lat: drop.lat,
-      p_drop_lng: drop.lng,
+      p_drop_label: drop?.label ?? '',
+      p_drop_lat: drop?.lat ?? rest.lat ?? 0,
+      p_drop_lng: drop?.lng ?? rest.lng ?? 0,
       p_payment: payment,
       p_notes: notes,
       p_recipient_name: '',
       p_recipient_phone: '',
+      p_fulfilment: mode,
     });
     setBusy(false);
     if (err || data === null) {
@@ -166,6 +173,25 @@ export default function RestaurantCheckout() {
           <textarea id="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="No onions, call when you arrive" />
         </section>
 
+        <div className="rs-seg co-seg" role="tablist" aria-label="Order type">
+          <button type="button" role="tab" aria-selected={!isPickup} className={!isPickup ? 'on' : ''} onClick={() => setMode('delivery')}>Delivery</button>
+          <button type="button" role="tab" aria-selected={isPickup} className={isPickup ? 'on' : ''} onClick={() => setMode('pickup')}>Pickup</button>
+        </div>
+
+        {isPickup && rest && (
+          <section className="co-sec">
+            <h2>Pick up at</h2>
+            <div className="co-map">
+              <Map pins={pins} height={170} />
+            </div>
+            <div className="co-panel" style={{ marginTop: 8 }}>
+              <p style={{ margin: 0, fontWeight: 700 }}>{rest.name}</p>
+              <p className="co-hint" style={{ margin: '4px 0 0' }}>{rest.address ?? 'Kitale'} · ready in about {rest.prep_min} min</p>
+            </div>
+          </section>
+        )}
+
+        {!isPickup && (
         <section className="co-sec">
           <h2>Where to?</h2>
           <div className="co-map">
@@ -187,6 +213,7 @@ export default function RestaurantCheckout() {
             {outside && <p className="error" role="alert">This place is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
           </div>
         </section>
+        )}
 
         <section className="co-sec">
           <h2>Payment method</h2>
@@ -198,7 +225,7 @@ export default function RestaurantCheckout() {
             <div className="co-panel" style={{ marginTop: 8 }}>
               <label htmlFor="phone">Your phone number</label>
               <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" placeholder="07XX XXX XXX" />
-              <p className="co-hint">So the rider can call you.</p>
+              <p className="co-hint">{isPickup ? 'So the restaurant can reach you.' : 'So the rider can call you.'}</p>
             </div>
           )}
         </section>
@@ -206,11 +233,11 @@ export default function RestaurantCheckout() {
         <section className="co-sum">
           <h2>Summary</h2>
           <div className="co-line"><span>Food</span><b>KES {food}</b></div>
-          <div className="co-line"><span>Delivery{km !== null ? ` · ${km.toFixed(1)} km` : ''}</span><b>{fee !== null ? `KES ${fee}` : '-'}</b></div>
+          <div className="co-line"><span>{isPickup ? 'Pickup' : `Delivery${km !== null ? ` · ${km.toFixed(1)} km` : ''}`}</span><b>{isPickup ? 'Free' : fee !== null ? `KES ${fee}` : '-'}</b></div>
           <div className="co-line total"><span>Total to pay</span><b>{fee !== null ? `KES ${food + fee}` : '-'}</b></div>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="co-pay" type="submit" disabled={busy || !ready}>
-            {busy ? 'Placing order…' : !drop ? 'Set where to deliver' : 'Place order'}
+            {busy ? 'Placing order…' : !isPickup && !drop ? 'Set where to deliver' : 'Place order'}
           </button>
         </section>
       </form>

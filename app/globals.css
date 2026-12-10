@@ -480,3 +480,5 @@ td select { min-width: 140px; }
 .gv-promo.big strong { font-size: 21px; line-height: 1.15; letter-spacing: -0.02em; }
 .gv-promo.big .gv-promo-img { flex: 0 0 44%; min-height: 190px; }
 .gv-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; background: linear-gradient(180deg, #f97316, #ea580c); color: #fff; font-weight: 800; font-size: 14px; padding: 10px 16px; border-radius: 999px; }
+.co-seg { width: calc(100% - 32px); margin: 14px 16px 0; }
+.co .rs-step { position: static; box-shadow: none; background: #f1f3f6; }

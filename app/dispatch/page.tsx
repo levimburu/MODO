@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
-import { Order, Profile, RiderLocation, STATUS_LABEL } from '@/lib/types';
+import { Order, Profile, RiderLocation, statusLabel } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import type { Pin } from '@/components/MapInner';
@@ -51,6 +51,12 @@ export default function DispatchPage() {
     load();
   }
 
+  async function collected(orderId: number) {
+    const { error: err } = await supabase().from('orders').update({ status: 'delivered' }).eq('id', orderId);
+    if (err) setError(err.message);
+    load();
+  }
+
   async function cancel(orderId: number) {
     const { error: err } = await supabase().from('orders').update({ status: 'cancelled' }).eq('id', orderId);
     if (err) setError(err.message);
@@ -63,7 +69,7 @@ export default function DispatchPage() {
     return m;
   }, [riders]);
 
-  const activeOrders = orders.filter((o) => ['new', 'assigned', 'picked_up'].includes(o.status));
+  const activeOrders = orders.filter((o) => ['new', 'assigned', 'picked_up'].includes(o.status) && o.fulfilment !== 'pickup');
   const counts = {
     new: orders.filter((o) => o.status === 'new').length,
     assigned: orders.filter((o) => o.status === 'assigned').length,
@@ -116,7 +122,7 @@ export default function DispatchPage() {
                     <td><Link href={`/track/${o.id}`}>#{o.id}</Link></td>
                     <td>{o.pickup_label} to {o.drop_label}</td>
                     <td>
-                      {o.status === 'new' ? (
+                      {o.fulfilment === 'pickup' ? 'Customer pickup' : o.status === 'new' ? (
                         <select aria-label={`Assign rider to order ${o.id}`} defaultValue="" onChange={(e) => assign(o.id, e.target.value)} style={{ minHeight: 40 }}>
                           <option value="">Assign…</option>
                           {riders.map((r) => (
@@ -125,9 +131,12 @@ export default function DispatchPage() {
                         </select>
                       ) : o.rider_id ? riderName[o.rider_id] ?? 'Rider' : '—'}
                     </td>
-                    <td><span className={`badge ${o.status}`}>{STATUS_LABEL[o.status]}</span></td>
-                    <td>KES {o.fee_kes}</td>
-                    <td>{['new', 'assigned'].includes(o.status) && <button type="button" className="btn small" onClick={() => cancel(o.id)}>Cancel</button>}</td>
+                    <td><span className={`badge ${o.status}`}>{statusLabel(o)}</span></td>
+                    <td>{o.fulfilment === 'pickup' ? 'Free' : `KES ${o.fee_kes}`}</td>
+                    <td>
+                      {o.fulfilment === 'pickup' && o.status === 'new' && <button type="button" className="btn small" onClick={() => collected(o.id)}>Mark collected</button>}{' '}
+                      {['new', 'assigned'].includes(o.status) && <button type="button" className="btn small" onClick={() => cancel(o.id)}>Cancel</button>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

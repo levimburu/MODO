@@ -27,6 +27,10 @@ const Rider = () => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1220" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3" /><circle cx="18" cy="17" r="3" /><path d="M6 17h4l3-6h3l2 6M13 11l-1-3H9" /></svg>
 );
 
+const Walk = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1220" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="13" cy="4.500" r="2" /><path d="M9 21l2.500-6-2-2.500 1-4.500 3.500 2 2.500 1.500M11.500 15l3 2.500V21M10 8.500L7 10" /></svg>
+);
+
 const PASTELS = ['#FFF1E6', '#FDECEC', '#EAF6EE', '#FFF8DC', '#EEF0FF', '#E8F6F8'];
 const pastel = (name: string) => {
   let h = 0;
@@ -65,9 +69,14 @@ export default function RestaurantPage() {
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState('');
   const [liked, setLiked] = useState(false);
+  const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery');
   const [q, setQ] = useState('');
   const [searching, setSearching] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('mode') === 'pickup') setMode('pickup');
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -168,8 +177,8 @@ export default function RestaurantPage() {
           )}
 
           <div className="rs-seg" role="tablist" aria-label="Order type">
-            <button type="button" role="tab" aria-selected="true" className="on">Delivery</button>
-            <button type="button" role="tab" aria-selected="false" disabled title="Pickup is coming soon">Pickup</button>
+            <button type="button" role="tab" aria-selected={mode === 'delivery'} className={mode === 'delivery' ? 'on' : ''} onClick={() => setMode('delivery')}>Delivery</button>
+            <button type="button" role="tab" aria-selected={mode === 'pickup'} className={mode === 'pickup' ? 'on' : ''} onClick={() => setMode('pickup')}>Pickup</button>
           </div>
 
           {error && <p className="error" role="alert" style={{ padding: 16 }}>{error}</p>}
@@ -177,15 +186,23 @@ export default function RestaurantPage() {
 
           {rest && (
             <div className="rs-facts">
-              <div><span className="rs-fi" style={{ background: '#FDE9C4' }}><Clock /></span><span><b>{rest.prep_min}–{rest.prep_min + 15} min</b><small>Delivery time</small></span></div>
-              <div><span className="rs-fi" style={{ background: '#FCDDE3' }}><Rider /></span><span><b>From KES 150</b><small>Delivery fee</small></span></div>
+              <div><span className="rs-fi" style={{ background: '#FDE9C4' }}><Clock /></span><span><b>{mode === 'pickup' ? `${rest.prep_min} min` : `${rest.prep_min}–${rest.prep_min + 15} min`}</b><small>{mode === 'pickup' ? 'Pickup time' : 'Delivery time'}</small></span></div>
+              {mode === 'pickup' ? (
+                <div><span className="rs-fi" style={{ background: '#DCF5E4' }}><Walk /></span><span><b>Free</b><small>{rest.address ?? 'Collect in store'}</small></span></div>
+              ) : (
+                <div><span className="rs-fi" style={{ background: '#FCDDE3' }}><Rider /></span><span><b>From KES 150</b><small>Delivery fee</small></span></div>
+              )}
             </div>
           )}
 
           {rest && (
             <div className="rs-ticket">
-              <span className="rs-ticket-art" aria-hidden="true"><Rider /></span>
-              <span><b>Picked up and delivered</b><small>by a MODO rider, straight to your door</small></span>
+              <span className="rs-ticket-art" aria-hidden="true">{mode === 'pickup' ? <Walk /> : <Rider />}</span>
+              {mode === 'pickup' ? (
+                <span><b>Collect it yourself</b><small>No delivery fee. Pay when you order, then pick up in store.</small></span>
+              ) : (
+                <span><b>Picked up and delivered</b><small>by a MODO rider, straight to your door</small></span>
+              )}
             </div>
           )}
 
@@ -235,7 +252,7 @@ export default function RestaurantPage() {
         </div>
 
         {cart.count > 0 && (
-          <Link href={`/restaurant/${slug}/checkout`} className="rs-cart">
+          <Link href={mode === 'pickup' ? `/restaurant/${slug}/checkout?mode=pickup` : `/restaurant/${slug}/checkout`} className="rs-cart">
             <span>View cart · {cart.count} {cart.count === 1 ? 'item' : 'items'}</span>
             <b>KES {total}</b>
           </Link>

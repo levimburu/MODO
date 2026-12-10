@@ -7,7 +7,7 @@ import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import { distanceKm } from '@/lib/fee';
-import { homeFor, ITEM_LABEL, Order, OrderStatus, Profile, RiderLocation, STATUS_LABEL } from '@/lib/types';
+import { homeFor, ITEM_LABEL, Order, OrderStatus, Profile, RiderLocation, statusLabel } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import { IconBack, IconCheck, IconPhone } from '@/components/Icons';
@@ -18,6 +18,11 @@ const STEPS: { key: OrderStatus; label: string }[] = [
   { key: 'assigned', label: 'Assigned' },
   { key: 'picked_up', label: 'Picked up' },
   { key: 'delivered', label: 'Delivered' },
+];
+
+const PICKUP_STEPS: { key: OrderStatus; label: string }[] = [
+  { key: 'new', label: 'Order received' },
+  { key: 'delivered', label: 'Collected' },
 ];
 
 export default function TrackPage() {
@@ -77,7 +82,7 @@ export default function TrackPage() {
     if (!order) return [];
     const out: Pin[] = [
       { id: 'p', lat: order.pickup_lat, lng: order.pickup_lng, label: `Pickup: ${order.pickup_label}`, kind: 'pickup' },
-      { id: 'd', lat: order.drop_lat, lng: order.drop_lng, label: `Drop-off: ${order.drop_label}`, kind: 'drop' },
+      ...(order.fulfilment === 'pickup' ? [] : [{ id: 'd', lat: order.drop_lat, lng: order.drop_lng, label: `Drop-off: ${order.drop_label}`, kind: 'drop' as const }]),
     ];
     if (loc && active) out.push({ id: 'r', lat: loc.lat, lng: loc.lng, label: rider?.full_name ?? 'Your rider', kind: 'rider' });
     return out;
@@ -100,7 +105,9 @@ export default function TrackPage() {
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
 
-  const stepIndex = order ? STEPS.findIndex((s) => s.key === order.status) : -1;
+  const isPickup = order?.fulfilment === 'pickup';
+  const steps = isPickup ? PICKUP_STEPS : STEPS;
+  const stepIndex = order ? (isPickup ? (order.status === 'delivered' ? 1 : 0) : STEPS.findIndex((s) => s.key === order.status)) : -1;
   const initials = (rider?.full_name ?? 'R').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
   return (
@@ -110,7 +117,7 @@ export default function TrackPage() {
       {order && (
         <>
           <div className="mapwrap">
-            <Map pins={pins} line={[[order.pickup_lat, order.pickup_lng], [order.drop_lat, order.drop_lng]]} height="52vh" />
+            <Map pins={pins} line={order.fulfilment === 'pickup' ? undefined : [[order.pickup_lat, order.pickup_lng], [order.drop_lat, order.drop_lng]]} height="52vh" />
             <Link href={homeFor(profile.role)} className="iconbtn" aria-label="Back" style={{ position: 'absolute', left: 16, top: 16, zIndex: 500 }}>
               <IconBack size={22} color="#0B1220" />
             </Link>
@@ -126,7 +133,7 @@ export default function TrackPage() {
           <div className="sheet">
             <div className="grip" />
             <div className="row between">
-              <h2 style={{ margin: 0 }}>{STATUS_LABEL[order.status]}</h2>
+              <h2 style={{ margin: 0 }}>{statusLabel(order)}</h2>
               <span className="badge assigned" style={{ background: '#f1f5f9', color: '#0b1220' }}>Order #{order.id}</span>
             </div>
 
@@ -146,7 +153,7 @@ export default function TrackPage() {
 
             {order.status !== 'cancelled' && (
               <div className="stepper" aria-label="Delivery progress">
-                {STEPS.map((s, i) => (
+                {steps.map((s, i) => (
                   <div key={s.key} className={i <= stepIndex ? 'st done' : 'st'}>
                     <span className="dot">{i <= stepIndex && <IconCheck size={14} color="#fff" />}</span>
                     {s.label}
@@ -158,21 +165,25 @@ export default function TrackPage() {
             <div className="route">
               <div className="rail"><i /><b /><i className="sq" /></div>
               <div className="grow">
-                <div className="muted">Pickup</div>
+                <div className="muted">{isPickup ? 'Collect from' : 'Pickup'}</div>
                 <div className="place">{order.pickup_label}</div>
-                <div style={{ height: 14 }} />
-                <div className="muted">Drop-off</div>
-                <div className="place">{order.drop_label}</div>
+                {!isPickup && (
+                  <>
+                    <div style={{ height: 14 }} />
+                    <div className="muted">Drop-off</div>
+                    <div className="place">{order.drop_label}</div>
+                  </>
+                )}
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div className="muted">Fee</div>
-                <div className="big-num" style={{ color: '#c2410c' }}>KES {order.fee_kes}</div>
+                <div className="big-num" style={{ color: '#c2410c' }}>{isPickup ? 'Free' : `KES ${order.fee_kes}`}</div>
                 <div className="muted">{order.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'}</div>
               </div>
             </div>
             <div className="chips">
               <span className="chip light">{ITEM_LABEL[order.item_type]}</span>
-              {order.distance_km !== null && <span className="chip light">{order.distance_km} km</span>}
+              {!isPickup && order.distance_km !== null && <span className="chip light">{order.distance_km} km</span>}
             </div>
             {order.restaurant_id && <OrderItems orderId={order.id} itemsTotal={order.items_total_kes} />}
             {order.notes && <p className="muted">Note: {order.notes}</p>}

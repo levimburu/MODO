@@ -24,6 +24,7 @@ export interface Order {
   notes: string | null;
   recipient_name: string | null;
   recipient_phone: string | null;
+  fulfilment: 'delivery' | 'pickup';
   restaurant_id: number | null;
   items_total_kes: number | null;
   distance_km: number | null;
@@ -97,4 +98,17 @@ export interface OrderItem {
   name: string;
   qty: number;
   unit_price_kes: number;
+}
+
+export const PICKUP_STATUS_LABEL: Record<OrderStatus, string> = {
+  new: 'Order received',
+  assigned: 'Being prepared',
+  picked_up: 'Ready to collect',
+  delivered: 'Collected',
+  cancelled: 'Cancelled',
+};
+
+// Pickup orders have their own wording because no rider is involved.
+export function statusLabel(o: { status: OrderStatus; fulfilment?: string | null }): string {
+  return o.fulfilment === 'pickup' ? PICKUP_STATUS_LABEL[o.status] : STATUS_LABEL[o.status];
 }

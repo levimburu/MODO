@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
-import { ITEM_LABEL, ItemType, Order, STATUS_LABEL } from '@/lib/types';
+import { ITEM_LABEL, ItemType, Order, statusLabel } from '@/lib/types';
 import Shell from '@/components/Shell';
 import { IconArrow, IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 import { CAT_ART } from '@/components/CatArt';
@@ -111,7 +111,7 @@ export default function OrdersPage() {
             <Link key={o.id} href={`/track/${o.id}`} className="live hm-live">
               <div className="row between nowrap">
                 <span className="pill-live"><i />Live · Delivery #{o.id}</span>
-                <span className="big-num">{STATUS_LABEL[o.status]}</span>
+                <span className="big-num">{statusLabel(o)}</span>
               </div>
               <div className="row nowrap" style={{ marginTop: 12, fontWeight: 600 }}>
                 {o.pickup_label} <IconArrow size={18} color="#f97316" /> {o.drop_label}
