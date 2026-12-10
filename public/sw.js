@@ -1,7 +1,7 @@
 // MODO service worker. Caches the app shell's static files so it opens fast and shows
 // an offline page without a connection. It never caches pages, API calls or anything
 // from Supabase, so account data is always fresh and never stored here.
-const VERSION = 'modo-v1';
+const VERSION = 'modo-v2';
 const STATIC = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -22,6 +22,18 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).catch(() => caches.match('/offline.html')));
+    return;
+  }
+  // Restaurant and store pictures: show the saved copy straight away, refresh it in the background.
+  if (url.pathname.startsWith('/restaurants/') || url.pathname.startsWith('/stores/')) {
+    e.respondWith(
+      caches.open(VERSION).then((c) =>
+        c.match(req).then((hit) => {
+          const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+          return hit || net;
+        }),
+      ),
+    );
     return;
   }
   const isStatic = url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/images/');
