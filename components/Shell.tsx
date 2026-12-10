@@ -6,6 +6,10 @@ import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { IconBox, IconHome, IconOrders, IconSearch, IconUser } from '@/components/Icons';
 
+const IconStar = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.800l-5.200 2.800 1-5.800L3.500 9.700l5.900-.9z" /></svg>
+);
+
 export function Logo({ ink }: { ink?: boolean }) {
   return (
     <Link href="/" className={ink ? 'logo ink' : 'logo'} aria-label="MODO home">
@@ -47,6 +51,7 @@ export default function Shell({ profile, children, wide, flush, bare, notabs }: 
       : profile.role === 'rider'
       ? [
           { href: '/rider', label: 'Jobs', icon: <IconBox size={24} />, on: path === '/rider' },
+          { href: '/rider/rewards', label: 'Rewards', icon: <IconStar />, on: path.startsWith('/rider/rewards') },
           { href: '/account', label: 'Profile', icon: <IconUser size={22} />, on: path.startsWith('/account') },
         ]
       : [];

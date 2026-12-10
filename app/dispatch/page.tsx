@@ -10,6 +10,7 @@ import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import type { Pin } from '@/components/MapInner';
 import PageSkeleton from '@/components/Skeleton';
+import type { PointRow } from '@/lib/points';
 
 type Filter = 'new' | 'active' | 'done' | 'all';
 
@@ -29,13 +30,23 @@ export default function DispatchPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('new');
   const [q, setQ] = useState('');
+  const [pts, setPts] = useState<Record<string, number>>({});
+  const [bonusFor, setBonusFor] = useState<string | null>(null);
+  const [bonusN, setBonusN] = useState('');
+  const [bonusNote, setBonusNote] = useState('');
 
   const load = useCallback(async () => {
-    const [o, r, l] = await Promise.all([
+    const [o, r, l, pr] = await Promise.all([
       supabase().from('orders').select('*').order('created_at', { ascending: false }).limit(60),
       supabase().from('profiles').select('id, full_name, phone, role, is_online').eq('role', 'rider'),
       supabase().from('rider_locations').select('*'),
+      supabase().from('rider_points').select('rider_id, points'),
     ]);
+    if (pr.data) {
+      const m: Record<string, number> = {};
+      (pr.data as Pick<PointRow, 'rider_id' | 'points'>[]).forEach((x) => (m[x.rider_id] = (m[x.rider_id] ?? 0) + x.points));
+      setPts(m);
+    }
     const firstError = o.error ?? r.error ?? l.error;
     if (firstError) setError(firstError.message);
     if (o.data) setOrders(o.data as Order[]);
@@ -68,6 +79,16 @@ export default function DispatchPage() {
   async function collected(orderId: number) {
     const { error: err } = await supabase().from('orders').update({ status: 'delivered' }).eq('id', orderId);
     if (err) setError(err.message);
+    load();
+  }
+
+  async function giveBonus(riderId: string) {
+    const n = parseInt(bonusN, 10);
+    if (!n || n < 1 || n > 1000) { setError('Enter bonus points between 1 and 1000.'); return; }
+    setError(null);
+    const { error: err } = await supabase().from('rider_points').insert({ rider_id: riderId, points: n, reason: 'bonus', note: bonusNote.trim() || null });
+    if (err) setError(err.message);
+    else { setBonusFor(null); setBonusN(''); setBonusNote(''); }
     load();
   }
 
@@ -221,10 +242,20 @@ export default function DispatchPage() {
               <h3>Riders</h3>
               {riders.length === 0 && <p className="muted">No riders yet.</p>}
               {riders.map((r) => (
-                <div key={r.id} className="dp-rrow">
-                  <span className={r.is_online ? 'dp-dot on' : 'dp-dot'} aria-hidden="true" />
-                  <span className="dp-rn"><b>{r.full_name ?? 'Rider'}</b><small>{r.is_online ? 'Online' : 'Offline'}{r.phone ? ` · ${r.phone}` : ''}</small></span>
-                  <span className="dp-jobs">{jobsOf(r.id)} active</span>
+                <div key={r.id} className="dp-rwrap">
+                  <div className="dp-rrow">
+                    <span className={r.is_online ? 'dp-dot on' : 'dp-dot'} aria-hidden="true" />
+                    <span className="dp-rn"><b>{r.full_name ?? 'Rider'}</b><small>{r.is_online ? 'Online' : 'Offline'}{r.phone ? ` · ${r.phone}` : ''}</small></span>
+                    <span className="dp-jobs">{jobsOf(r.id)} active</span>
+                    <button type="button" className="dp-pts" aria-label={`Give bonus points to ${r.full_name ?? 'rider'}`} onClick={() => setBonusFor(bonusFor === r.id ? null : r.id)}>★ {(pts[r.id] ?? 0).toLocaleString('en-KE')}</button>
+                  </div>
+                  {bonusFor === r.id && (
+                    <div className="dp-bonus">
+                      <input type="number" inputMode="numeric" min={1} max={1000} value={bonusN} onChange={(e) => setBonusN(e.target.value)} placeholder="Points" aria-label="Bonus points" />
+                      <input value={bonusNote} onChange={(e) => setBonusNote(e.target.value)} placeholder="Reason (optional)" aria-label="Reason" maxLength={60} />
+                      <button type="button" className="btn small primary" onClick={() => giveBonus(r.id)}>Give</button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -10,6 +10,8 @@ import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import type { Pin } from '@/components/MapInner';
 import PageSkeleton from '@/components/Skeleton';
+import Link from 'next/link';
+import { tierFor } from '@/lib/points';
 
 const Phone = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg>
@@ -24,6 +26,7 @@ export default function RiderPage() {
   const { profile, error: profileError } = useProfile(['rider']);
   const [online, setOnline] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [points, setPoints] = useState(0);
   const [done, setDone] = useState<{ fee_kes: number | null }[]>([]);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,10 +41,12 @@ export default function RiderPage() {
     if (!profile) return;
     const start = new Date();
     start.setHours(0, 0, 0, 0);
-    const [a, d] = await Promise.all([
+    const [a, d, pt] = await Promise.all([
       supabase().from('orders').select('*').in('status', ['new', 'assigned', 'picked_up']).order('created_at', { ascending: true }),
       supabase().from('orders').select('fee_kes').eq('rider_id', profile.id).eq('status', 'delivered').gte('created_at', start.toISOString()),
+      supabase().from('rider_points').select('points').eq('rider_id', profile.id),
     ]);
+    if (pt.data) setPoints((pt.data as { points: number }[]).reduce((n, r) => n + r.points, 0));
     if (a.error) setError(a.error.message);
     else setOrders(a.data as Order[]);
     if (d.data) setDone(d.data as { fee_kes: number | null }[]);
@@ -150,6 +155,15 @@ export default function RiderPage() {
             <div><small>Earned today</small><b>{kes(earned)}</b></div>
             <div><small>Active now</small><b>{mine.length}</b></div>
           </div>
+
+          {(() => { const t = tierFor(points); return (
+            <Link href="/rider/rewards" className="rd-pts">
+              <span className="rd-pts-star" aria-hidden="true">★</span>
+              <span className="rd-pts-tx"><b>{points.toLocaleString('en-KE')} points</b><small>{t.next ? `${t.toNext.toLocaleString('en-KE')} to ${t.next.name}` : 'Top level reached'}</small></span>
+              <span className="rd-pts-tier" style={{ background: t.cur.bg, color: t.cur.color }}>{t.cur.name}</span>
+              <span className="rd-pts-bar"><i style={{ width: `${t.pct}%` }} /></span>
+            </Link>
+          ); })()}
 
           <div className="rd-map"><Map pins={pins} height={220} /></div>
 
