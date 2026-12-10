@@ -45,7 +45,6 @@ function Card({ r }: { r: Restaurant }) {
         ) : (
           <small>Joining MODO soon</small>
         )}
-        {r.is_active && r.is_demo && <span className="dc-promo">Sample menu</span>}
         {!r.is_active && <span className="dc-tag">Coming soon</span>}
       </span>
     </>

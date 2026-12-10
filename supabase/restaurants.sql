@@ -7,7 +7,7 @@
 --   insert into public.menu_items (restaurant_id, category, name, description, price_kes, sort)
 --   values ((select id from public.restaurants where slug = 'mimi-house'), 'Mains', 'Dish name', 'Short description', 600, 1);
 -- Switch the sample restaurant off before launch:
---   update public.restaurants set is_active = false where slug = 'sample-kitchen';
+--   update public.restaurants set is_active = false where slug = 'janes-kitchen';
 
 create table public.restaurants (
   id bigint generated always as identity primary key,
