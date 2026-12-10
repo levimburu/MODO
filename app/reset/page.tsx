@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import Scooter from '@/components/Scooter';
 
 // Opened from the "reset your password" email link.
 export default function ResetPage() {
@@ -35,8 +34,6 @@ export default function ResetPage() {
     <div className="lg">
       <div className="lg-hero">
         <div className="lg-logo">MODO<span>.</span></div>
-        <div className="lg-glow" />
-        <div className="lg-art"><Scooter width={230} /></div>
       </div>
       <main className="lg-sheet">
         <h1>New password</h1>

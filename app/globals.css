@@ -226,11 +226,9 @@ td select { min-width: 140px; }
 
 /* login */
 .lg { min-height: 100dvh; background: #fff; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-.lg-hero { position: relative; height: 330px; background: linear-gradient(180deg, #fed7b8 0%, #fde8d6 70%, #fdeee0 100%); }
+.lg-hero { position: relative; height: 380px; background: #fde3ce url('/images/login-hero.webp') center 45% / cover no-repeat; }
 .lg-logo { position: absolute; left: 24px; top: 24px; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 1px; color: var(--ink); }
 .lg-logo span { color: var(--orange); }
-.lg-glow { position: absolute; right: -50px; top: 40px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #fb923c 0%, #f97316 60%, rgba(249,115,22,0) 70%); opacity: .55; }
-.lg-art { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); filter: drop-shadow(0 18px 18px rgba(194, 65, 12, .25)); }
 .lg-sheet { margin-top: -34px; background: #fff; border-radius: 34px 34px 0 0; padding: 28px 24px calc(24px + env(safe-area-inset-bottom)); position: relative; flex: 1; box-shadow: 0 -10px 30px rgba(11, 18, 32, .06); }
 .lg-sheet h1 { font-size: 26px; margin: 0 0 18px; }
 .lg-field { display: flex; align-items: center; gap: 12px; background: #f1f3f6; border-radius: 16px; padding: 0 16px; margin-bottom: 12px; color: #64748b; border: 1.5px solid transparent; }

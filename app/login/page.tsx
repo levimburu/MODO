@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { setRemember, supabase } from '@/lib/supabase';
 import { homeFor, Role } from '@/lib/types';
-import Scooter from '@/components/Scooter';
 
 const G = (p: { children: React.ReactNode }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.children}</svg>
@@ -135,8 +134,6 @@ export default function LoginPage() {
     <div className="lg">
       <div className="lg-hero">
         <div className="lg-logo">MODO<span>.</span></div>
-        <div className="lg-glow" />
-        <div className="lg-art"><Scooter width={230} /></div>
       </div>
 
       <main className="lg-sheet">
