@@ -733,3 +733,23 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
   .lg-main { min-height: 48px; border-radius: 12px; background: #18181b; font-size: 14.5px; margin-top: 0; box-shadow: none; }
   .lg-main:hover { background: #000; }
 }
+
+/* Floating glass tab bar */
+.tabbar {
+  left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(calc(100% - 32px), 420px); transform: translateX(-50%);
+  padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 28px;
+  background: rgba(255, 255, 255, 0.94); justify-content: space-between;
+  box-shadow: 0 10px 30px rgba(11, 18, 32, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tabbar { background: rgba(255, 255, 255, 0.55); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+}
+.tab { position: relative; flex: 1; min-width: 0; min-height: 54px; gap: 3px; font-size: 11.5px; font-weight: 600; color: #475569; border-radius: 20px; transition: color .15s; }
+.tab .ic, .tab.on .ic { width: 28px; height: 26px; background: none; color: inherit; }
+.tab.on { color: #ea580c; font-weight: 700; }
+.tab.on::after { content: ''; position: absolute; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: #f97316; }
+.tab.on .l { margin-bottom: 6px; }
+.tab:active { opacity: .7; }
+.bare.withtabs, .page.withtabs { padding-bottom: 100px; }
+@media (prefers-reduced-transparency: reduce) { .tabbar { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
