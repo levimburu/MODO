@@ -1,5 +1,6 @@
 'use client';
 
+import NotifyToggle from '@/components/NotifyToggle';
 import { SUBST_LABEL } from '@/lib/types';
 import { addressSummary } from '@/components/AddressFields';
 import OrderItems from '@/components/OrderItems';
@@ -152,6 +153,7 @@ export default function TrackPage() {
                 )}
               </div>
             )}
+            {['new', 'assigned', 'picked_up'].includes(order.status) && profile.role === 'customer' && <NotifyToggle userId={profile.id} variant="banner" />}
             {active && !loc && <p className="muted">Waiting for your rider&apos;s location…</p>}
 
             {order.status !== 'cancelled' && (

@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
 import InstallApp from '@/components/InstallApp';
+import NotifyToggle from '@/components/NotifyToggle';
 import { RICard, RIChevron, RIHelp, RILogout, RIOrders, RIUser } from '@/components/RowIcons';
 import PageSkeleton from '@/components/Skeleton';
 
@@ -43,6 +44,7 @@ export default function AccountPage() {
             <h1>Profile</h1>
             <Link href="/rider" className="pf-row"><span className="pf-ic"><RIOrders /></span><b>My deliveries</b><RIChevron /></Link>
             <div className="pf-row static"><span className="pf-ic"><RIUser /></span><b>Status</b><span className="pf-val">{profile.is_online ? 'Online' : 'Offline'}</span></div>
+            <NotifyToggle userId={profile.id} />
             <InstallApp />
             <button type="button" className="pf-row" onClick={signOut}><span className="pf-ic"><RILogout /></span><b>Sign out</b></button>
             <p className="pf-ver">MODO Deliveries · Kitale</p>
@@ -96,6 +98,7 @@ export default function AccountPage() {
           <Link href="/account/details" className="pf-row"><span className="pf-ic"><RIUser /></span><b>Account</b><RIChevron /></Link>
           <Link href="/account/payments" className="pf-row"><span className="pf-ic"><RICard /></span><b>Payments</b><RIChevron /></Link>
           <Link href="/account/faq" className="pf-row"><span className="pf-ic"><RIHelp /></span><b>FAQ</b><RIChevron /></Link>
+          <NotifyToggle userId={profile.id} />
           <InstallApp />
           <p className="pf-ver">MODO Deliveries · Kitale</p>
         </section>

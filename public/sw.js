@@ -1,7 +1,7 @@
 // MODO service worker. Caches the app shell's static files so it opens fast and shows
 // an offline page without a connection. It never caches pages, API calls or anything
 // from Supabase, so account data is always fresh and never stored here.
-const VERSION = 'modo-v2';
+const VERSION = 'modo-v3';
 const STATIC = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -52,4 +52,33 @@ self.addEventListener('fetch', (e) => {
       ),
     );
   }
+});
+
+// Push notifications (order updates)
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { /* ignore */ }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'MODO', {
+      body: d.body || '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      data: { url: d.url || '/' },
+      tag: d.url || 'modo',
+      renotify: true,
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) { c.navigate(url); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
 });
