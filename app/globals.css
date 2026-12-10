@@ -258,7 +258,7 @@ td select { min-width: 140px; }
 @media (min-width: 520px) { .lg { margin-top: 4vh; margin-bottom: 4vh; min-height: 0; border-radius: 36px; box-shadow: 0 30px 60px rgba(11, 18, 32, .18); } body { background: #0b1220; } }
 
 /* type weights: bold where it matters */
-.lg-sheet h1 { font-weight: 800; letter-spacing: -0.03em; }
+.lg-sheet h1 { font-weight: 700; letter-spacing: -0.02em; }
 .lg-main, .lg-social button, .btn { font-weight: 700; }
 .lg-link, .lg-check, label { font-weight: 600; }
 .lg-field input { font-weight: 500; }
