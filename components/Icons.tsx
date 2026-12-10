@@ -22,6 +22,9 @@ export const IconPlus = (p: P) => (
 export const IconUser = (p: P) => (
   <Svg {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></Svg>
 );
+export const IconOrders = (p: P) => (
+  <Svg {...p}><path d="M8 8h10l1 12H7z" /><path d="M10.500 8V6.500a2.500 2.500 0 0 1 5 0V8M4 10l2-1v10" /></Svg>
+);
 export const IconBox = (p: P) => (
   <Svg {...p}><path d="M4 8l8-4 8 4v8l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v8" /></Svg>
 );

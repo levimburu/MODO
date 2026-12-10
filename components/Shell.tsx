@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
-import { IconBox, IconHome, IconPlus, IconSearch, IconUser } from '@/components/Icons';
+import { IconBox, IconHome, IconOrders, IconSearch, IconUser } from '@/components/Icons';
 
 export function Logo({ ink }: { ink?: boolean }) {
   return (
@@ -39,15 +39,15 @@ export default function Shell({ profile, children, wide, flush, bare, notabs }: 
       ? []
       : profile.role === 'customer'
       ? [
-          { href: '/orders', label: 'Home', icon: <IconHome size={24} />, on: path === '/orders' || path.startsWith('/track') },
-          { href: '/discover', label: 'Discover', icon: <IconSearch size={24} />, on: path.startsWith('/discover') || path.startsWith('/restaurant') },
-          { href: '/request', label: 'Request', icon: <IconPlus size={24} color="#0B1220" />, on: path === '/request', fab: true },
-          { href: '/account', label: 'Account', icon: <IconUser size={24} />, on: path === '/account' },
+          { href: '/orders', label: 'Home', icon: <IconHome size={26} />, on: path === '/orders' },
+          { href: '/discover', label: 'Discover', icon: <IconSearch size={26} />, on: path.startsWith('/discover') || path.startsWith('/restaurant') },
+          { href: '/my-orders', label: 'Orders', icon: <IconOrders size={26} />, on: path.startsWith('/my-orders') || path.startsWith('/track') },
+          { href: '/account', label: 'Profile', icon: <IconUser size={26} />, on: path.startsWith('/account') },
         ]
       : profile.role === 'rider'
       ? [
           { href: '/rider', label: 'Jobs', icon: <IconBox size={24} />, on: path === '/rider' },
-          { href: '/account', label: 'Account', icon: <IconUser size={24} />, on: path === '/account' },
+          { href: '/account', label: 'Profile', icon: <IconUser size={26} />, on: path.startsWith('/account') },
         ]
       : [];
 
@@ -83,8 +83,8 @@ export default function Shell({ profile, children, wide, flush, bare, notabs }: 
       {tabs.length > 0 && (
         <nav className="tabbar" aria-label="Main">
           {tabs.map((t) => (
-            <Link key={t.href} href={t.href} className={['tab', t.on ? 'on' : '', t.fab ? 'fab' : ''].join(' ').trim()} aria-current={t.on ? 'page' : undefined}>
-              {t.fab ? <span className="fabdot">{t.icon}</span> : t.icon}
+            <Link key={t.href} href={t.href} className={['tab', t.on ? 'on' : ''].join(' ').trim()} aria-current={t.on ? 'page' : undefined}>
+              <span className="ic">{t.icon}</span>
               <span className="l">{t.label}</span>
             </Link>
           ))}
