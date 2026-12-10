@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
 import { RIBack, RICard } from '@/components/RowIcons';
+import PageSkeleton from '@/components/Skeleton';
 
 export default function Payments() {
   const { profile, error } = useProfile();
   if (error) return <main className="page"><p className="error">{error}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
   return (
     <Shell profile={profile} bare notabs>
       <div className="pf-page">

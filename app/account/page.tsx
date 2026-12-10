@@ -7,6 +7,7 @@ import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
 import InstallApp from '@/components/InstallApp';
 import { RICard, RIChevron, RIHelp, RIOrders, RIUser } from '@/components/RowIcons';
+import PageSkeleton from '@/components/Skeleton';
 
 const ROLE_LABEL = { customer: 'Customer', rider: 'Rider', dispatcher: 'Dispatcher' } as const;
 
@@ -20,7 +21,7 @@ export default function AccountPage() {
   }
 
   if (error) return <main className="page"><p className="error">{error}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton variant="account" />;
 
   const initial = (profile.full_name ?? 'M').trim().charAt(0).toUpperCase();
   const name = profile.full_name ?? 'MODO user';

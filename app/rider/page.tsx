@@ -9,6 +9,7 @@ import { ITEM_LABEL, Order, STATUS_LABEL } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import type { Pin } from '@/components/MapInner';
+import PageSkeleton from '@/components/Skeleton';
 
 export default function RiderPage() {
   const { profile, error: profileError } = useProfile(['rider']);
@@ -110,7 +111,7 @@ export default function RiderPage() {
   }, [mine, here]);
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
 
   const initials = (profile.full_name ?? 'R').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 

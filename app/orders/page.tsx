@@ -8,6 +8,7 @@ import { ITEM_LABEL, ItemType, Order, statusLabel } from '@/lib/types';
 import Shell from '@/components/Shell';
 import { IconArrow, IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 import { CAT_ART } from '@/components/CatArt';
+import PageSkeleton, { ListSkeleton } from '@/components/Skeleton';
 
 const ACTIVE = ['new', 'assigned', 'picked_up'];
 const PROGRESS: Record<string, number> = { new: 15, assigned: 40, picked_up: 72 };
@@ -67,7 +68,7 @@ export default function OrdersPage() {
   }, [orders]);
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton variant="home" />;
 
   const first = profile.full_name?.split(' ')[0] ?? 'there';
   const active = (orders ?? []).filter((o) => ACTIVE.includes(o.status));
@@ -143,7 +144,7 @@ export default function OrdersPage() {
           )}
 
           <h2 className="gv-h">Recent deliveries</h2>
-          {orders === null && !error && <p className="muted">Loading…</p>}
+          {orders === null && !error && <ListSkeleton />}
           {orders && past.length === 0 && <div className="hm-empty">Your deliveries will show up here. Pick a category above to send your first one.</div>}
           {past.slice(0, 4).map((o) => {
             const Icon = ITEM_ICON[o.item_type];

@@ -12,6 +12,7 @@ import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import { IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 import type { Pin } from '@/components/MapInner';
+import PageSkeleton from '@/components/Skeleton';
 
 type Target = 'pickup' | 'drop';
 type Section = 'order' | 'pickup' | 'drop' | 'someone' | 'pay' | null;
@@ -187,7 +188,7 @@ export default function RequestPage() {
   }
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
 
   const toggle = (s: Section) => setOpen(open === s ? null : s);
   const ItemIcon = ITEM_ICON[item];

@@ -8,6 +8,7 @@ import type { Restaurant } from '@/lib/types';
 import Shell from '@/components/Shell';
 import RestAvatar from '@/components/Avatar';
 import { IconSearch } from '@/components/Icons';
+import PageSkeleton, { ListSkeleton } from '@/components/Skeleton';
 
 const Chevron = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -93,7 +94,7 @@ export default function DiscoverPage() {
   }, [rests, q]);
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton variant="discover" />;
 
   return (
     <Shell profile={profile} bare>
@@ -113,7 +114,7 @@ export default function DiscoverPage() {
           </label>
 
           {error && <p className="error" role="alert">{error}</p>}
-          {rests === null && !error && <p className="muted">Loading…</p>}
+          {rests === null && !error && <ListSkeleton />}
 
           <Rail title="Open for orders" sub="Order now and a MODO rider brings it to you" list={shown.filter((r) => r.is_active)} />
           <Rail title="Coming to MODO" sub="Big Kitale favourites joining soon" list={shown.filter((r) => !r.is_active)} />

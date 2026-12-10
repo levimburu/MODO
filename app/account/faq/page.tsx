@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
 import { RIBack } from '@/components/RowIcons';
+import PageSkeleton from '@/components/Skeleton';
 
 const FAQ: { q: string; a: string }[] = [
   { q: 'Who are the riders?', a: 'MODO riders are people from around Kitale who deliver on motorbikes. You can see your rider on the map and call them from the tracking screen.' },
@@ -19,7 +20,7 @@ const FAQ: { q: string; a: string }[] = [
 export default function Faq() {
   const { profile, error } = useProfile();
   if (error) return <main className="page"><p className="error">{error}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
   return (
     <Shell profile={profile} bare notabs>
       <div className="pf-page">

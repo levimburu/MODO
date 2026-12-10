@@ -8,6 +8,7 @@ import { Order, Profile, RiderLocation, statusLabel } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import type { Pin } from '@/components/MapInner';
+import PageSkeleton from '@/components/Skeleton';
 
 export default function DispatchPage() {
   const { profile, error: profileError } = useProfile(['dispatcher']);
@@ -88,7 +89,7 @@ export default function DispatchPage() {
   }, [activeOrders, locs, riderName]);
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
 
   const tile = (label: string, n: number) => (
     <div className="stat">

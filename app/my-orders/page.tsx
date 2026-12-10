@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import { ITEM_LABEL, Order, statusLabel } from '@/lib/types';
 import Shell from '@/components/Shell';
+import PageSkeleton, { ListSkeleton } from '@/components/Skeleton';
 
 const ACTIVE = ['new', 'assigned', 'picked_up'];
 
@@ -50,7 +51,7 @@ export default function MyOrders() {
   }, [profile, load]);
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
 
   const list = (orders ?? []).filter((o) => (tab === 'progress' ? ACTIVE.includes(o.status) : !ACTIVE.includes(o.status)));
 
@@ -63,7 +64,7 @@ export default function MyOrders() {
           <button type="button" role="tab" aria-selected={tab === 'history'} className={tab === 'history' ? 'on' : ''} onClick={() => setTab('history')}>History</button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        {orders === null && !error && <p className="muted" style={{ padding: 16 }}>Loading…</p>}
+        {orders === null && !error && <ListSkeleton />}
         {orders && list.length === 0 && (
           <div className="mo-empty">
             <EmptyArt />

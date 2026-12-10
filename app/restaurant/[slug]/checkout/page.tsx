@@ -13,6 +13,7 @@ import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import { IconPin } from '@/components/Icons';
 import type { Pin } from '@/components/MapInner';
+import PageSkeleton from '@/components/Skeleton';
 
 const SERVICE_RADIUS_KM = 25;
 
@@ -144,7 +145,7 @@ export default function RestaurantCheckout() {
   }
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
 
   return (
     <Shell profile={profile} bare notabs>

@@ -12,6 +12,7 @@ import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import { IconBack, IconCheck, IconPhone } from '@/components/Icons';
 import type { Pin } from '@/components/MapInner';
+import PageSkeleton, { ListSkeleton } from '@/components/Skeleton';
 
 const STEPS: { key: OrderStatus; label: string }[] = [
   { key: 'new', label: 'Requested' },
@@ -103,7 +104,7 @@ export default function TrackPage() {
   }
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
 
   const isPickup = order?.fulfilment === 'pickup';
   const steps = isPickup ? PICKUP_STEPS : STEPS;
@@ -113,7 +114,7 @@ export default function TrackPage() {
   return (
     <Shell profile={profile} flush>
       {error && <p className="error" role="alert" style={{ padding: 16 }}>{error}</p>}
-      {!order && !error && <p className="muted" style={{ padding: 16 }}>Loading…</p>}
+      {!order && !error && <ListSkeleton rows={2} />}
       {order && (
         <>
           <div className="mapwrap">

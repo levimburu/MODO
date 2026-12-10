@@ -13,6 +13,7 @@ import Shell from '@/components/Shell';
 import RestAvatar, { colorFor } from '@/components/Avatar';
 import FoodArt from '@/components/FoodArt';
 import { IconSearch } from '@/components/Icons';
+import PageSkeleton from '@/components/Skeleton';
 
 const Back = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -126,7 +127,7 @@ export default function RestaurantPage() {
   const total = items.reduce((sum, i) => sum + cart.qtyOf(i.id) * i.price_kes, 0);
 
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton variant="restaurant" />;
 
   const Adder = ({ i }: { i: MenuItem }) => {
     const qty = cart.qtyOf(i.id);

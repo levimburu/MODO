@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
 import { RIBack, RIChevron, RILock, RILogout, RIMail, RIPhone, RIUser } from '@/components/RowIcons';
+import PageSkeleton from '@/components/Skeleton';
 
 export default function AccountDetails() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function AccountDetails() {
   }, []);
 
   if (error) return <main className="page"><p className="error">{error}</p></main>;
-  if (!profile) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!profile) return <PageSkeleton />;
 
   const shownPhone = phoneNow === undefined ? profile.phone : phoneNow;
 
