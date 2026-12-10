@@ -1,5 +1,6 @@
 'use client';
 
+import OrderItems from '@/components/OrderItems';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -173,6 +174,7 @@ export default function TrackPage() {
               <span className="chip light">{ITEM_LABEL[order.item_type]}</span>
               {order.distance_km !== null && <span className="chip light">{order.distance_km} km</span>}
             </div>
+            {order.restaurant_id && <OrderItems orderId={order.id} itemsTotal={order.items_total_kes} />}
             {order.notes && <p className="muted">Note: {order.notes}</p>}
 
             {order.status === 'new' && profile.role === 'customer' && (

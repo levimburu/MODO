@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
-import { IconBox, IconHome, IconPlus, IconUser } from '@/components/Icons';
+import { IconBox, IconHome, IconPlus, IconSearch, IconUser } from '@/components/Icons';
 
 export function Logo({ ink }: { ink?: boolean }) {
   return (
@@ -40,6 +40,7 @@ export default function Shell({ profile, children, wide, flush, bare, notabs }: 
       : profile.role === 'customer'
       ? [
           { href: '/orders', label: 'Home', icon: <IconHome size={24} />, on: path === '/orders' || path.startsWith('/track') },
+          { href: '/discover', label: 'Discover', icon: <IconSearch size={24} />, on: path.startsWith('/discover') || path.startsWith('/restaurant') },
           { href: '/request', label: 'Request', icon: <IconPlus size={24} color="#0B1220" />, on: path === '/request', fab: true },
           { href: '/account', label: 'Account', icon: <IconUser size={24} />, on: path === '/account' },
         ]

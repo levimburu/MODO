@@ -54,6 +54,9 @@ export const IconBack = (p: P) => (
 export const IconPin = (p: P) => (
   <Svg {...p}><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></Svg>
 );
+export const IconSearch = (p: P) => (
+  <Svg {...p}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></Svg>
+);
 export const IconBolt = (p: P) => (
   <Svg {...p}><path d="M13 3L5 14h6l-1 7 8-11h-6z" /></Svg>
 );

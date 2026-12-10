@@ -1,5 +1,7 @@
 'use client';
 
+import OrderItems from '@/components/OrderItems';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
@@ -156,6 +158,7 @@ export default function RiderPage() {
               <span className="chip">{ITEM_LABEL[o.item_type]}</span>
               <span className="chip">{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</span>
             </div>
+            {o.restaurant_id && <OrderItems orderId={o.id} itemsTotal={o.items_total_kes} />}
             {o.notes && <p className="muted">Note: {o.notes}</p>}
             {(o.recipient_name || o.recipient_phone) && (
               <p className="muted">Receiver: {o.recipient_name}{o.recipient_phone && <> · <a href={`tel:${o.recipient_phone}`} style={{ color: 'inherit' }}>{o.recipient_phone}</a></>}</p>

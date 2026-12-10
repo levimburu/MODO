@@ -24,6 +24,8 @@ export interface Order {
   notes: string | null;
   recipient_name: string | null;
   recipient_phone: string | null;
+  restaurant_id: number | null;
+  items_total_kes: number | null;
   distance_km: number | null;
   fee_kes: number | null;
   payment_method: 'cash' | 'mpesa';
@@ -59,4 +61,37 @@ export function homeFor(role: Role): string {
   if (role === 'rider') return '/rider';
   if (role === 'dispatcher') return '/dispatch';
   return '/orders';
+}
+
+export interface Restaurant {
+  id: number;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  cuisine: string | null;
+  address: string | null;
+  lat: number | null;
+  lng: number | null;
+  prep_min: number;
+  is_active: boolean;
+  is_demo: boolean;
+}
+
+export interface MenuItem {
+  id: number;
+  restaurant_id: number;
+  category: string;
+  name: string;
+  description: string | null;
+  price_kes: number;
+  is_available: boolean;
+  sort: number;
+}
+
+export interface OrderItem {
+  id: number;
+  order_id: number;
+  name: string;
+  qty: number;
+  unit_price_kes: number;
 }
