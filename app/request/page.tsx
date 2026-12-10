@@ -8,6 +8,7 @@ import { useProfile } from '@/lib/useProfile';
 import { ALL_PLACES, KITALE_CENTER, PICKUP_POINTS, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee } from '@/lib/fee';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
+import PlacePicker from '@/components/PlacePicker';
 import AddressFields, { addressSummary, EMPTY_ADDRESS, AddressValue } from '@/components/AddressFields';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
@@ -223,16 +224,12 @@ export default function RequestPage() {
         <IconPin size={18} color="#c2410c" />
         {locating === t ? 'Finding you…' : 'Use my current location'}
       </button>
-      <label htmlFor={`sel-${t}`}>Or pick a place</label>
-      <select id={`sel-${t}`} value={value && ALL_PLACES.some((p) => p.label === value.label) ? value.label : ''} onChange={(e) => set(ALL_PLACES.find((p) => p.label === e.target.value) ?? null)}>
-        <option value="">{value ? value.label : 'Choose a place'}</option>
-        <optgroup label="Around Kitale">
-          {PLACES.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
-        </optgroup>
-        <optgroup label="Parcel pickup points">
-          {PICKUP_POINTS.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
-        </optgroup>
-      </select>
+      <PlacePicker
+        groups={[{ title: 'Around Kitale', places: PLACES }, { title: 'Parcel pickup points', places: PICKUP_POINTS }]}
+        value={value}
+        onSelect={(p) => set(p)}
+        title={t === 'pickup' ? 'Where from?' : 'Where to?'}
+      />
       <p className="co-hint">You can also tap the map above to drop a pin.</p>
       {locError && <p className="error" role="alert">{locError}</p>}
     </div>

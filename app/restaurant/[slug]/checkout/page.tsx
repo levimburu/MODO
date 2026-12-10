@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import { useCart } from '@/lib/cart';
+import PlacePicker from '@/components/PlacePicker';
 import AddressFields, { EMPTY_ADDRESS, AddressValue } from '@/components/AddressFields';
 import { KITALE_CENTER, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee } from '@/lib/fee';
@@ -210,11 +211,7 @@ export default function RestaurantCheckout() {
               <IconPin size={18} color="#c2410c" />
               {locating ? 'Finding you…' : 'Use my current location'}
             </button>
-            <label htmlFor="drop">Or pick a place</label>
-            <select id="drop" value={drop && PLACES.some((p) => p.label === drop.label) ? drop.label : ''} onChange={(e) => setDrop(PLACES.find((p) => p.label === e.target.value) ?? null)}>
-              <option value="">{drop ? drop.label : 'Choose a place'}</option>
-              {PLACES.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
-            </select>
+            <PlacePicker groups={[{ title: 'Around Kitale', places: PLACES }]} value={drop} onSelect={(p) => setDrop(p)} title="Where to?" />
             <p className="co-hint">You can also tap the map to drop a pin.</p>
             {locError && <p className="error" role="alert">{locError}</p>}
             {outside && <p className="error" role="alert">This place is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
