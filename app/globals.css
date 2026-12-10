@@ -475,3 +475,8 @@ td select { min-width: 140px; }
 .dc-facts i { font-style: normal; }
 .dc-promo { background: #e11d48; color: #fff; font-weight: 800; font-size: 14px; padding: 5px 10px; border-radius: 8px; }
 .dc-tag { background: #eef0f3; color: #475569; font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 8px; }
+.gv-promo.big { margin-top: 6px; text-decoration: none; color: var(--ink); min-height: 190px; }
+.gv-promo.big .gv-promo-t { padding: 18px 0 18px 18px; gap: 8px; }
+.gv-promo.big strong { font-size: 21px; line-height: 1.15; letter-spacing: -0.02em; }
+.gv-promo.big .gv-promo-img { flex: 0 0 44%; min-height: 190px; }
+.gv-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; background: linear-gradient(180deg, #f97316, #ea580c); color: #fff; font-weight: 800; font-size: 14px; padding: 10px 16px; border-radius: 999px; }

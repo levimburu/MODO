@@ -105,13 +105,6 @@ export default function OrdersPage() {
         </section>
 
         <section className="gv-body">
-          <div className="gv-hey">Hey, {first}</div>
-          <Link href="/request" className="gv-where">
-            <IconPin size={20} color="#c2410c" />
-            <span>Where to?</span>
-            <IconArrow size={18} color="#c2410c" />
-          </Link>
-
           {error && <p className="error" role="alert">{error}</p>}
 
           {active.map((o) => (
@@ -128,14 +121,15 @@ export default function OrdersPage() {
             </Link>
           ))}
 
-          <div className="gv-promo">
+          <Link href="/request" className="gv-promo big">
             <div className="gv-promo-t">
-              <span className="gv-tag">Live tracking</span>
-              <strong>See your rider on the map, every delivery</strong>
-              <small>Price shown before you order. Pay with M-Pesa or cash.</small>
+              <span className="gv-tag">Kitale deliveries</span>
+              <strong>Send anything across town from KES 150</strong>
+              <small>See your rider live on the map. Pay with M-Pesa or cash.</small>
+              <span className="gv-cta">Send now <IconArrow size={16} color="#fff" /></span>
             </div>
             <div className="gv-promo-img" role="img" aria-label="A MODO rider heading to a drop-off pin" />
-          </div>
+          </Link>
 
           {places.length > 0 && (
             <>
