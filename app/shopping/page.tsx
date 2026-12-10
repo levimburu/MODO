@@ -54,9 +54,15 @@ export default function ShoppingPage() {
           {shown.map((s) => (
             <Link key={s.slug} href={`/shopping/${s.slug}`} className="gs-store" style={brandStyle(s.color)}>
               <span className="gs-banner" aria-hidden="true">
-                <span className="gs-banner-art"><GroceryArt k="produce" /></span>
-                <span className="gs-banner-art"><GroceryArt k="bakery" /></span>
-                <span className="gs-banner-art"><GroceryArt k="dairy" /></span>
+                {s.banner
+                  ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="gs-banner-img" src={s.banner} alt="" />
+                  : (
+                    <>
+                      <span className="gs-banner-art"><GroceryArt k="produce" /></span>
+                      <span className="gs-banner-art"><GroceryArt k="bakery" /></span>
+                      <span className="gs-banner-art"><GroceryArt k="dairy" /></span>
+                    </>
+                  )}
                 <span className="gs-sample">Sample range</span>
               </span>
               <span className="gs-logo"><RestAvatar name={s.name} size={46} logoUrl={s.logo} /></span>
