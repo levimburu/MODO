@@ -45,7 +45,7 @@ function Cover({ rest, items }: { rest: Restaurant; items: MenuItem[] }) {
   const c = colorFor(rest.name);
   const dishes = items.slice(0, 3);
   return (
-    <div className="rs-cover" style={rest.cover_url ? { backgroundImage: `url(${rest.cover_url})` } : { background: `linear-gradient(135deg, ${c}, ${c}dd 55%, #0b1220)` }}>
+    <div className={rest.cover_url?.includes('/banner-') ? 'rs-cover rs-banner' : 'rs-cover'} style={rest.cover_url ? { backgroundImage: `url(${rest.cover_url})` } : { background: `linear-gradient(135deg, ${c}, ${c}dd 55%, #0b1220)` }}>
       {!rest.cover_url && (
         <>
           <svg className="rs-zig" viewBox="0 0 200 200" aria-hidden="true">

@@ -1018,3 +1018,7 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .gp-depts button.on { background: #ffedd5; }
 .gp-notice { margin: 4px 0 0; font-size: 13.5px; color: #64748b; text-align: center; }
 @media (max-width: 345px) { .gp-depts button { font-size: 11px; } }
+
+/* wide brand banners: show the whole banner at its natural ratio, dark fill below */
+.rs-cover.rs-banner { background-color: #0b1220; background-size: 100% auto; background-position: top center; background-repeat: no-repeat; }
+.rs-cover.rs-banner .rs-shade { background: linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,0) 30%); }
