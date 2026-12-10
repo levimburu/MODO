@@ -799,3 +799,5 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 @media (prefers-reduced-motion: reduce) { .pp-sheet, .pp-overlay { animation: none; } }
 @media (min-width: 700px) { .pp-overlay { align-items: center; } .pp-sheet { border-radius: 24px; } }
 .pp-sub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: #64748b; }
+.tablewrap td:nth-child(2) { min-width: 230px; max-width: 320px; }
+.tablewrap td:nth-child(2) small { font-size: 12px; line-height: 1.4; margin-top: 4px; }
