@@ -160,6 +160,8 @@ export default function RiderPage() {
               <span className="chip">{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</span>
             </div>
             {o.restaurant_id && <OrderItems orderId={o.id} itemsTotal={o.items_total_kes} />}
+            {o.order_kind === 'collect' && <p className="muted"><b>Collect parcel</b>{o.collection_details ? ` · ${o.collection_details}` : ''}</p>}
+            {o.pickup_contact_phone && <p className="muted">Pickup contact: <a href={`tel:${o.pickup_contact_phone}`} style={{ color: 'inherit' }}>{o.pickup_contact_phone}</a></p>}
             {o.notes && <p className="muted">Note: {o.notes}</p>}
             {o.recipient_address && <p className="muted">Receiver location: {o.recipient_address}</p>}
             {(o.recipient_name || o.recipient_phone) && (

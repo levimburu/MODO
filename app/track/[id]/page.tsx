@@ -187,6 +187,7 @@ export default function TrackPage() {
               {!isPickup && order.distance_km !== null && <span className="chip light">{order.distance_km} km</span>}
             </div>
             {order.restaurant_id && <OrderItems orderId={order.id} itemsTotal={order.items_total_kes} />}
+            {order.order_kind === 'collect' && <p className="muted"><b>Collect parcel</b>{order.collection_details ? ` · ${order.collection_details}` : ''}</p>}
             {order.notes && <p className="muted">Note: {order.notes}</p>}
 
             {order.status === 'new' && profile.role === 'customer' && (

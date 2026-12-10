@@ -25,6 +25,9 @@ export interface Order {
   recipient_name: string | null;
   recipient_phone: string | null;
   recipient_address: string | null;
+  order_kind: 'send' | 'collect';
+  collection_details: string | null;
+  pickup_contact_phone: string | null;
   fulfilment: 'delivery' | 'pickup';
   restaurant_id: number | null;
   items_total_kes: number | null;

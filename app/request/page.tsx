@@ -15,7 +15,7 @@ import type { Pin } from '@/components/MapInner';
 import PageSkeleton from '@/components/Skeleton';
 
 type Target = 'pickup' | 'drop';
-type Section = 'order' | 'pickup' | 'drop' | 'someone' | 'pay' | null;
+type Section = 'collect' | 'order' | 'pickup' | 'drop' | 'someone' | 'pay' | null;
 
 const SERVICE_RADIUS_KM = 25;
 
@@ -67,6 +67,10 @@ export default function RequestPage() {
   const [recPhone, setRecPhone] = useState('');
   const [recAddr, setRecAddr] = useState('');
   const [phone, setPhone] = useState('');
+  const [mode, setMode] = useState<'send' | 'collect'>('send');
+  const [colCode, setColCode] = useState('');
+  const [colName, setColName] = useState('');
+  const [pickPhone, setPickPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [locating, setLocating] = useState<Target | null>(null);
@@ -145,7 +149,19 @@ export default function RequestPage() {
   }, [profile]);
 
   const needsPhone = !!profile && !profile.phone;
-  const ready = !!pickup && !!drop && (!needsPhone || phone.trim().length >= 9);
+  const collect = mode === 'collect';
+  const ready = !!pickup && !!drop && (!collect || colCode.trim().length > 0) && (!needsPhone || phone.trim().length >= 9);
+
+  function switchMode(m: 'send' | 'collect') {
+    setMode(m);
+    if (m === 'collect') {
+      setPickup((p) => (p && PICKUP_POINTS.some((x) => x.label === p.label) ? p : null));
+      setOpen('pickup');
+    } else {
+      setPickup((p) => p ?? PLACES[0]);
+      setOpen(null);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -173,9 +189,12 @@ export default function RequestPage() {
         item_type: item,
         notes: notes.trim() || null,
         payment_method: payment,
-        recipient_name: recName.trim() || null,
-        recipient_phone: recPhone.trim() || null,
-        recipient_address: recAddr.trim() || null,
+        recipient_name: collect ? null : recName.trim() || null,
+        recipient_phone: collect ? null : recPhone.trim() || null,
+        recipient_address: collect ? null : recAddr.trim() || null,
+        order_kind: mode,
+        collection_details: collect ? [`Order no / code: ${colCode.trim()}`, colName.trim() && `Name on order: ${colName.trim()}`].filter(Boolean).join(' · ') : null,
+        pickup_contact_phone: (collect ? pickPhone.trim() || profile!.phone || phone.trim() : pickPhone.trim()) || null,
       })
       .select('id')
       .single();
@@ -223,11 +242,16 @@ export default function RequestPage() {
           <h1>New delivery</h1>
         </header>
 
+        <div className="rs-seg co-seg" role="tablist" aria-label="What do you need?">
+          <button type="button" role="tab" aria-selected={!collect} className={!collect ? 'on' : ''} onClick={() => switchMode('send')}>Send parcel</button>
+          <button type="button" role="tab" aria-selected={collect} className={collect ? 'on' : ''} onClick={() => switchMode('collect')}>Collect parcel</button>
+        </div>
+
         <section className="co-sec">
           <h2>Your order</h2>
           <button type="button" className="co-row" onClick={() => toggle('order')} aria-expanded={open === 'order'}>
             <span className="co-ic"><ItemIcon size={24} color={ITEM_COLOR[item]} /></span>
-            <span className="co-txt"><b>{ITEM_LABEL[item]}</b><small>{notes.trim() || 'Add what you are sending'}</small></span>
+            <span className="co-txt"><b>{ITEM_LABEL[item]}</b><small>{notes.trim() || collect ? 'What are we collecting for you?' : 'Add what you are sending'}</small></span>
             <Chevron open={open === 'order'} />
           </button>
           {open === 'order' && (
@@ -257,20 +281,47 @@ export default function RequestPage() {
 
           <button type="button" className="co-row" onClick={() => toggle('pickup')} aria-expanded={open === 'pickup'}>
             <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
-            <span className="co-txt"><small className="lbl">Where from?</small><b className={pickup ? '' : 'none'}>{pickup ? pickup.label : 'No address set'}</b></span>
+            <span className="co-txt"><small className="lbl">{collect ? 'Collect from' : 'Where from?'}</small><b className={pickup ? '' : 'none'}>{pickup ? pickup.label : 'No address set'}</b></span>
             <Chevron open={open === 'pickup'} />
           </button>
           {open === 'pickup' && placePanel('pickup', pickup, setPickup)}
 
           <button type="button" className="co-row" onClick={() => toggle('drop')} aria-expanded={open === 'drop'}>
             <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
-            <span className="co-txt"><small className="lbl">Where to?</small><b className={drop ? '' : 'none'}>{drop ? drop.label : 'No address set'}</b></span>
+            <span className="co-txt"><small className="lbl">{collect ? 'Deliver to me at' : 'Where to?'}</small><b className={drop ? '' : 'none'}>{drop ? drop.label : 'No address set'}</b></span>
             <Chevron open={open === 'drop'} />
           </button>
           {open === 'drop' && placePanel('drop', drop, setDrop)}
 
           {outside && <p className="error" role="alert">One of these places is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
 
+          {collect ? (
+            <>
+              <button type="button" className="co-row" onClick={() => toggle('collect')} aria-expanded={open === 'collect'}>
+                <span className="co-ic"><GiftIcon /></span>
+                <span className="co-txt"><b>Collection details</b><small>{colCode.trim() ? `Order no / code: ${colCode.trim()}` : 'Needed so the rider can collect it'}</small></span>
+                <Chevron open={open === 'collect'} />
+              </button>
+              {open === 'collect' && (
+                <div className="co-panel">
+                  <label htmlFor="cc">Order number or collection code</label>
+                  <input id="cc" value={colCode} onChange={(e) => setColCode(e.target.value)} maxLength={80} placeholder="e.g. the number in your Jumia SMS" autoComplete="off" required />
+                  <label htmlFor="cn">Name on the order (optional)</label>
+                  <input id="cn" value={colName} onChange={(e) => setColName(e.target.value)} maxLength={80} autoComplete="off" />
+                  <label htmlFor="cp">Phone the shop can call (optional)</label>
+                  <input id="cp" type="tel" value={pickPhone} onChange={(e) => setPickPhone(e.target.value)} maxLength={30} placeholder={profile.phone ?? '07XX XXX XXX'} autoComplete="off" />
+                  <p className="co-hint">Some offices ask for your ID. Tell the rider in the notes if so.</p>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <label className="co-inl" htmlFor="pp">Phone at the pickup place (optional)</label>
+              <input id="pp" className="co-inp" type="tel" value={pickPhone} onChange={(e) => setPickPhone(e.target.value)} maxLength={30} placeholder="07XX XXX XXX" autoComplete="off" />
+            </>
+          )}
+
+          {!collect && (<>
           <button type="button" className="co-row" onClick={() => toggle('someone')} aria-expanded={open === 'someone'}>
             <span className="co-ic"><GiftIcon /></span>
             <span className="co-txt"><b>Sending to someone else?</b><small>{recName || recPhone ? `${recName} ${recPhone}`.trim() : 'Add their details to help the rider'}</small></span>
@@ -287,6 +338,7 @@ export default function RequestPage() {
               <p className="co-hint">{drop ? `Map pin: ${drop.label}. Change it under Where to?` : 'Set the map pin under Where to? above.'}</p>
             </div>
           )}
+          </>)}
         </section>
 
         <section className="co-sec">
