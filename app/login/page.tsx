@@ -137,31 +137,37 @@ export default function LoginPage() {
       </div>
 
       <main className="lg-sheet">
+        <div className="lg-dlogo" aria-hidden="true"><i />MODO</div>
         <h1>{signin ? 'Welcome Back' : 'Create Account'}</h1>
+        <p className="lg-sub">{signin ? 'Please enter your details to sign in' : 'Fill in your details to get started'}</p>
         <form onSubmit={submit}>
           {!signin && (
             <>
-              <div className="lg-field">
+              <div className="lg-g"><label className="lg-lbl" htmlFor="lg-name">Full name</label>
+            <div className="lg-field">
                 <UserIcon />
-                <input aria-label="Full name" placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" />
-              </div>
-              <div className="lg-field">
+                <input id="lg-name" aria-label="Full name" placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" />
+              </div></div>
+              <div className="lg-g"><label className="lg-lbl" htmlFor="lg-phone">Phone number</label>
+            <div className="lg-field">
                 <PhoneIcon />
-                <input aria-label="Phone number" type="tel" placeholder="Phone number (07XX XXX XXX)" value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" />
-              </div>
+                <input id="lg-phone" aria-label="Phone number" type="tel" placeholder="Phone number (07XX XXX XXX)" value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" />
+              </div></div>
             </>
           )}
-          <div className="lg-field">
+          <div className="lg-g"><label className="lg-lbl" htmlFor="lg-email">Email address</label>
+            <div className="lg-field">
             <MailIcon />
-            <input aria-label="Email" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-          </div>
-          <div className="lg-field">
+            <input id="lg-email" aria-label="Email" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+          </div></div>
+          <div className="lg-g"><label className="lg-lbl" htmlFor="lg-pw">Password</label>
+            <div className="lg-field">
             <LockIcon />
-            <input aria-label="Password" type={showPw ? 'text' : 'password'} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={signin ? undefined : 8} autoComplete={signin ? 'current-password' : 'new-password'} />
+            <input id="lg-pw" aria-label="Password" type={showPw ? 'text' : 'password'} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={signin ? undefined : 8} autoComplete={signin ? 'current-password' : 'new-password'} />
             <button type="button" className="lg-eye" onClick={() => setShowPw(!showPw)} aria-label={showPw ? 'Hide password' : 'Show password'}>
               <EyeIcon off={showPw} />
             </button>
-          </div>
+          </div></div>
 
           <div className="lg-row">
             <label className="lg-check">
@@ -182,8 +188,8 @@ export default function LoginPage() {
 
         <div className="lg-or">Or Continue With</div>
         <div className="lg-social">
-          <button type="button" onClick={() => social('google')}><GoogleG /> Google</button>
-          <button type="button" onClick={() => social('apple')}><AppleLogo /> Apple</button>
+          <button type="button" onClick={() => social('google')}><GoogleG /> <span className="lg-t">Google</span></button>
+          <button type="button" onClick={() => social('apple')}><AppleLogo /> <span className="lg-t">Apple</span></button>
         </div>
 
         <p className="lg-switch">

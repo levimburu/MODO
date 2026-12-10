@@ -262,7 +262,7 @@ td select { min-width: 140px; }
   .lg-check, .lg-link { min-height: 34px; }
   .lg-or { margin: 6px 0; }
 }
-@media (min-width: 520px) { .lg { height: min(860px, 92dvh); margin-top: 4vh; border-radius: 36px; box-shadow: 0 30px 60px rgba(11, 18, 32, .18); } body { background: #0b1220; } }
+@media (min-width: 520px) and (max-width: 899px) { .lg { height: min(860px, 92dvh); margin-top: 4vh; border-radius: 36px; box-shadow: 0 30px 60px rgba(11, 18, 32, .18); } body { background: #0b1220; } }
 
 /* type weights: bold where it matters */
 .lg-sheet h1 { font-weight: 700; letter-spacing: -0.02em; }
@@ -698,3 +698,38 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .mo-main small { font-size: 12.5px; }
 .mo-st { font-size: 11.5px; padding: 3px 8px; }
 .dc-rail:not(.wide) { grid-template-rows: none; grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; }
+
+/* login: mobile keeps its own layout; extra elements are desktop-only */
+.lg-g { display: contents; }
+.lg-lbl, .lg-dlogo, .lg-sub { display: none; }
+
+/* login on desktop: centred card on a soft grey page */
+@media (min-width: 900px) {
+  body:has(.lg) { background: #f3f3f5; }
+  .lg { height: auto; max-width: 440px; margin: 8vh auto 6vh; overflow: hidden; display: block; background: #fff; border-radius: 24px; box-shadow: 0 1px 2px rgba(11, 18, 32, .04), 0 24px 60px rgba(11, 18, 32, .08); }
+  .lg::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 220px; background: radial-gradient(ellipse 70% 100% at 50% 0, #ffe8d3 0%, rgba(255, 232, 211, 0) 75%); pointer-events: none; }
+  .lg-hero { display: none; }
+  .lg-sheet { display: flex; flex-direction: column; margin: 0; padding: 40px 44px 34px; border-radius: 0; box-shadow: none; background: transparent; }
+  .lg-dlogo { display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 20px; color: var(--ink); margin-bottom: 14px; }
+  .lg-dlogo i { width: 24px; height: 12px; border-radius: 24px 24px 0 0; background: var(--orange); }
+  .lg-sheet h1 { order: 0; text-align: center; font-size: 28px; margin: 0; }
+  .lg-sub { display: block; order: 0; text-align: center; color: #64748b; font-size: 13.5px; margin: 6px 0 22px; }
+  .lg-social { order: 1; display: flex; justify-content: center; gap: 14px; }
+  .lg-social button { width: 52px; height: 52px; min-height: 0; padding: 0; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; }
+  .lg-social button:hover { background: #f8fafc; }
+  .lg-t { display: none; }
+  .lg-or { order: 2; display: flex; align-items: center; gap: 14px; margin: 22px 0 6px; font-size: 12px; color: #94a3b8; text-transform: uppercase; }
+  .lg-or::before, .lg-or::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+  .lg-sheet form { order: 3; }
+  .lg-switch { order: 4; margin-top: 16px; font-size: 13.5px; }
+  .lg-g { display: block; margin-top: 12px; }
+  .lg-lbl { display: block; margin: 0 0 6px; font-size: 12.5px; font-weight: 600; color: #334155; }
+  .lg-field { background: #fff; border: 1px solid #e2e5ea; border-radius: 12px; padding: 0 14px; margin: 0; }
+  .lg-field:focus-within { border-color: #0b1220; box-shadow: 0 0 0 3px rgba(11, 18, 32, .06); }
+  .lg-field > svg:first-child { display: none; }
+  .lg-field input { min-height: 46px; font-size: 14.5px; }
+  .lg-row { margin: 14px 0 16px; font-size: 13px; }
+  .lg-link { color: var(--ink); text-decoration: underline; font-weight: 600; }
+  .lg-main { min-height: 48px; border-radius: 12px; background: #18181b; font-size: 14.5px; margin-top: 0; box-shadow: none; }
+  .lg-main:hover { background: #000; }
+}
