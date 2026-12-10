@@ -1,15 +1,25 @@
 'use client';
 
-import { addressSummary } from '@/components/AddressFields';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
-import { Order, Profile, RiderLocation, statusLabel } from '@/lib/types';
+import { ITEM_LABEL, Order, Profile, RiderLocation, statusLabel } from '@/lib/types';
+import { addressSummary } from '@/components/AddressFields';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import type { Pin } from '@/components/MapInner';
 import PageSkeleton from '@/components/Skeleton';
+
+type Filter = 'new' | 'active' | 'done' | 'all';
+
+function ago(iso: string) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`;
+}
 
 export default function DispatchPage() {
   const { profile, error: profileError } = useProfile(['dispatcher']);
@@ -17,6 +27,8 @@ export default function DispatchPage() {
   const [riders, setRiders] = useState<Profile[]>([]);
   const [locs, setLocs] = useState<RiderLocation[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('new');
+  const [q, setQ] = useState('');
 
   const load = useCallback(async () => {
     const [o, r, l] = await Promise.all([
@@ -72,12 +84,25 @@ export default function DispatchPage() {
   }, [riders]);
 
   const activeOrders = orders.filter((o) => ['new', 'assigned', 'picked_up'].includes(o.status) && o.fulfilment !== 'pickup');
+  const today = new Date().toDateString();
   const counts = {
     new: orders.filter((o) => o.status === 'new').length,
     assigned: orders.filter((o) => o.status === 'assigned').length,
     picked_up: orders.filter((o) => o.status === 'picked_up').length,
-    delivered: orders.filter((o) => o.status === 'delivered' && new Date(o.created_at).toDateString() === new Date().toDateString()).length,
+    delivered: orders.filter((o) => o.status === 'delivered' && new Date(o.created_at).toDateString() === today).length,
   };
+  const jobsOf = (id: string) => orders.filter((o) => o.rider_id === id && ['assigned', 'picked_up'].includes(o.status)).length;
+
+  const shown = useMemo(() => {
+    const t = q.trim().toLowerCase().replace('#', '');
+    return orders.filter((o) => {
+      if (filter === 'new' && o.status !== 'new') return false;
+      if (filter === 'active' && !['assigned', 'picked_up'].includes(o.status)) return false;
+      if (filter === 'done' && !['delivered', 'cancelled'].includes(o.status)) return false;
+      if (!t) return true;
+      return String(o.id) === t || o.pickup_label.toLowerCase().includes(t) || o.drop_label.toLowerCase().includes(t) || (o.rider_id ? (riderName[o.rider_id] ?? '').toLowerCase().includes(t) : false);
+    });
+  }, [orders, filter, q, riderName]);
 
   const pins = useMemo<Pin[]>(() => {
     const out: Pin[] = [];
@@ -92,71 +117,118 @@ export default function DispatchPage() {
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <PageSkeleton />;
 
-  const tile = (label: string, n: number) => (
-    <div className="stat">
-      <div className="muted">{label}</div>
-      <div className="n">{n}</div>
-    </div>
-  );
+  const online = riders.filter((r) => r.is_online).length;
+  const tiles: { label: string; n: number; tone: string }[] = [
+    { label: 'Needs a rider', n: counts.new, tone: 'amber' },
+    { label: 'Assigned', n: counts.assigned, tone: 'blue' },
+    { label: 'On the way', n: counts.picked_up, tone: 'teal' },
+    { label: 'Delivered today', n: counts.delivered, tone: 'green' },
+  ];
+  const tabs: { id: Filter; label: string; n?: number }[] = [
+    { id: 'new', label: 'Needs a rider', n: counts.new },
+    { id: 'active', label: 'Active', n: counts.assigned + counts.picked_up },
+    { id: 'done', label: 'Done' },
+    { id: 'all', label: 'All' },
+  ];
 
   return (
     <Shell profile={profile} wide>
-      <h1>Dispatch</h1>
-      {error && <p className="error" role="alert">{error}</p>}
-      <div className="row" style={{ marginBottom: 16, alignItems: 'stretch' }}>
-        {tile('New', counts.new)}
-        {tile('Assigned', counts.assigned)}
-        {tile('On the way', counts.picked_up)}
-        {tile('Delivered today', counts.delivered)}
-      </div>
+      <div className="dp">
+        <div className="dp-head">
+          <div>
+            <h1>Dispatch</h1>
+            <p>{online} of {riders.length} rider{riders.length === 1 ? '' : 's'} online</p>
+          </div>
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
 
-      <div className="dgrid">
-        <div>
-          <div className="tablewrap">
-            <table>
-              <thead>
-                <tr><th scope="col">Order</th><th scope="col">Route</th><th scope="col">Rider</th><th scope="col">Status</th><th scope="col">Fee</th><th scope="col">Action</th></tr>
-              </thead>
-              <tbody>
-                {orders.length === 0 && <tr><td colSpan={6} className="empty">No orders yet.</td></tr>}
-                {orders.map((o) => (
-                  <tr key={o.id}>
-                    <td><Link href={`/track/${o.id}`}>#{o.id}</Link></td>
-                    <td>{o.pickup_label} to {o.drop_label}{addressSummary({ kind: o.drop_kind, building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit }) && <small style={{ display: 'block', color: '#64748b' }}>{addressSummary({ kind: o.drop_kind, building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit })}{o.recipient_address ? ` · ${o.recipient_address}` : ''}</small>}{o.order_kind === 'shop' && <small style={{ display: 'block', color: '#64748b', whiteSpace: 'pre-wrap' }}>Shop: KES {o.shopping_budget_kes} budget · {o.shopping_list}</small>}{o.order_kind === 'collect' && <small style={{ display: 'block', color: '#64748b' }}>Collect: {o.collection_details}{o.pickup_contact_phone ? ` · ${o.pickup_contact_phone}` : ''}</small>}</td>
-                    <td>
-                      {o.fulfilment === 'pickup' ? 'Customer pickup' : o.status === 'new' ? (
-                        <select aria-label={`Assign rider to order ${o.id}`} defaultValue="" onChange={(e) => assign(o.id, e.target.value)} style={{ minHeight: 40 }}>
-                          <option value="">Assign…</option>
+        <div className="dp-tiles">
+          {tiles.map((t) => (
+            <div key={t.label} className={`dp-tile ${t.tone}`}><i aria-hidden="true" /><small>{t.label}</small><b>{t.n}</b></div>
+          ))}
+        </div>
+
+        <div className="dp-grid">
+          <section className="dp-main">
+            <div className="dp-tools">
+              <div className="dp-tabs" role="tablist" aria-label="Orders">
+                {tabs.map((t) => (
+                  <button key={t.id} type="button" role="tab" aria-selected={filter === t.id} className={filter === t.id ? 'on' : ''} onClick={() => setFilter(t.id)}>
+                    {t.label}{t.n ? <em>{t.n}</em> : null}
+                  </button>
+                ))}
+              </div>
+              <label className="dp-search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.500-3.500" /></svg>
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order, place or rider" aria-label="Search orders" />
+              </label>
+            </div>
+
+            {shown.length === 0 && <div className="dp-empty">{orders.length === 0 ? 'No orders yet.' : 'No orders in this view.'}</div>}
+
+            {shown.map((o) => {
+              const addr = addressSummary({ kind: o.drop_kind, building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit });
+              const pickupOrder = o.fulfilment === 'pickup';
+              return (
+                <article key={o.id} className="dp-order">
+                  <header>
+                    <Link href={`/track/${o.id}`} className="dp-id">#{o.id}</Link>
+                    <span className="dp-time">{ago(o.created_at)}</span>
+                    <span className={`badge ${o.status}`}>{statusLabel(o)}</span>
+                  </header>
+                  <div className="dp-route">
+                    <span className="dp-rail"><i /><b /><i className="sq" /></span>
+                    <span className="dp-stops">
+                      <span><small>Pickup</small><b>{o.pickup_label}</b></span>
+                      <span><small>Drop-off</small><b>{o.drop_label}</b>{(addr || o.recipient_address) && <em>{addr}{addr && o.recipient_address ? ' · ' : ''}{o.recipient_address}</em>}</span>
+                    </span>
+                    <span className="dp-fee"><small>{pickupOrder ? 'Customer pickup' : 'Fee'}</small><b>{pickupOrder ? 'Free' : `KES ${o.fee_kes ?? 0}`}</b></span>
+                  </div>
+                  <div className="dp-chips">
+                    <span>{ITEM_LABEL[o.item_type]}</span>
+                    {o.order_kind === 'shop' && <span>Shop · KES {o.shopping_budget_kes}</span>}
+                    {o.order_kind === 'collect' && <span>Collect parcel</span>}
+                    {o.restaurant_id && <span>Restaurant order</span>}
+                    <span>{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'}</span>
+                    {o.distance_km != null && <span>{o.distance_km} km</span>}
+                  </div>
+                  {o.order_kind === 'shop' && o.shopping_list && <p className="dp-note"><b>List:</b> {o.shopping_list}</p>}
+                  {o.order_kind === 'collect' && o.collection_details && <p className="dp-note"><b>Collect:</b> {o.collection_details}{o.pickup_contact_phone ? ` · ${o.pickup_contact_phone}` : ''}</p>}
+                  <footer>
+                    <span className="dp-rider">
+                      {pickupOrder ? 'No rider needed' : o.status === 'new' ? (
+                        <select aria-label={`Assign rider to order ${o.id}`} defaultValue="" onChange={(e) => assign(o.id, e.target.value)}>
+                          <option value="">Assign a rider…</option>
                           {riders.map((r) => (
                             <option key={r.id} value={r.id}>{(r.full_name ?? 'Rider') + (r.is_online ? '' : ' (offline)')}</option>
                           ))}
                         </select>
-                      ) : o.rider_id ? riderName[o.rider_id] ?? 'Rider' : '—'}
-                    </td>
-                    <td><span className={`badge ${o.status}`}>{statusLabel(o)}</span></td>
-                    <td>{o.fulfilment === 'pickup' ? 'Free' : `KES ${o.fee_kes}`}</td>
-                    <td>
-                      {o.fulfilment === 'pickup' && o.status === 'new' && <button type="button" className="btn small" onClick={() => collected(o.id)}>Mark collected</button>}{' '}
+                      ) : o.rider_id ? <>Rider: <b>{riderName[o.rider_id] ?? 'Rider'}</b></> : '—'}
+                    </span>
+                    <span className="dp-acts">
+                      {pickupOrder && o.status === 'new' && <button type="button" className="btn small primary" onClick={() => collected(o.id)}>Mark collected</button>}
                       {['new', 'assigned'].includes(o.status) && <button type="button" className="btn small" onClick={() => cancel(o.id)}>Cancel</button>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div>
-          <div className="mapwrap round"><Map pins={pins} height={420} /></div>
-          <div className="card" style={{ marginTop: 16 }}>
-            <h3>Riders</h3>
-            {riders.length === 0 && <p className="muted">No riders yet. Promote a user to rider in SQL (see README).</p>}
-            {riders.map((r) => (
-              <div key={r.id} className="row between" style={{ padding: '6px 0' }}>
-                <span>{r.full_name ?? 'Rider'}</span>
-                <span className={`badge ${r.is_online ? 'delivered' : 'cancelled'}`}>{r.is_online ? 'Online' : 'Offline'}</span>
-              </div>
-            ))}
-          </div>
+                    </span>
+                  </footer>
+                </article>
+              );
+            })}
+          </section>
+
+          <aside className="dp-side">
+            <div className="dp-map"><Map pins={pins} height={380} /></div>
+            <div className="dp-card">
+              <h3>Riders</h3>
+              {riders.length === 0 && <p className="muted">No riders yet.</p>}
+              {riders.map((r) => (
+                <div key={r.id} className="dp-rrow">
+                  <span className={r.is_online ? 'dp-dot on' : 'dp-dot'} aria-hidden="true" />
+                  <span className="dp-rn"><b>{r.full_name ?? 'Rider'}</b><small>{r.is_online ? 'Online' : 'Offline'}{r.phone ? ` · ${r.phone}` : ''}</small></span>
+                  <span className="dp-jobs">{jobsOf(r.id)} active</span>
+                </div>
+              ))}
+            </div>
+          </aside>
         </div>
       </div>
     </Shell>

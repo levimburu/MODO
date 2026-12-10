@@ -1,24 +1,33 @@
 'use client';
 
-import { SUBST_LABEL } from '@/lib/types';
-import { addressSummary } from '@/components/AddressFields';
-import OrderItems from '@/components/OrderItems';
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
-import { ITEM_LABEL, Order, STATUS_LABEL } from '@/lib/types';
+import { ITEM_LABEL, Order, STATUS_LABEL, SUBST_LABEL } from '@/lib/types';
+import { addressSummary } from '@/components/AddressFields';
+import OrderItems from '@/components/OrderItems';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
 import type { Pin } from '@/components/MapInner';
 import PageSkeleton from '@/components/Skeleton';
 
+const Phone = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg>
+);
+const Nav = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 18-8-4-8 4z" /></svg>
+);
+
+const kes = (n: number | null | undefined) => `KES ${(n ?? 0).toLocaleString('en-KE')}`;
+
 export default function RiderPage() {
   const { profile, error: profileError } = useProfile(['rider']);
   const [online, setOnline] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [done, setDone] = useState<{ fee_kes: number | null }[]>([]);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'mine' | 'new'>('mine');
   const lastSent = useRef(0);
 
   useEffect(() => {
@@ -26,14 +35,17 @@ export default function RiderPage() {
   }, [profile]);
 
   const load = useCallback(async () => {
-    const { data, error: err } = await supabase()
-      .from('orders')
-      .select('*')
-      .in('status', ['new', 'assigned', 'picked_up'])
-      .order('created_at', { ascending: true });
-    if (err) setError(err.message);
-    else setOrders(data as Order[]);
-  }, []);
+    if (!profile) return;
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const [a, d] = await Promise.all([
+      supabase().from('orders').select('*').in('status', ['new', 'assigned', 'picked_up']).order('created_at', { ascending: true }),
+      supabase().from('orders').select('fee_kes').eq('rider_id', profile.id).eq('status', 'delivered').gte('created_at', start.toISOString()),
+    ]);
+    if (a.error) setError(a.error.message);
+    else setOrders(a.data as Order[]);
+    if (d.data) setDone(d.data as { fee_kes: number | null }[]);
+  }, [profile]);
 
   useEffect(() => {
     if (!profile) return;
@@ -88,6 +100,7 @@ export default function RiderPage() {
     setError(null);
     const { error: err } = await supabase().from('orders').update({ rider_id: profile.id, status: 'assigned' }).eq('id', id);
     if (err) setError(err.message);
+    else setTab('mine');
     load();
   }
 
@@ -101,6 +114,7 @@ export default function RiderPage() {
 
   const mine = useMemo(() => orders.filter((o) => o.rider_id === profile?.id), [orders, profile]);
   const open = useMemo(() => orders.filter((o) => o.status === 'new' && !o.rider_id), [orders]);
+  const earned = done.reduce((s, o) => s + (o.fee_kes ?? 0), 0);
 
   const pins = useMemo<Pin[]>(() => {
     const out: Pin[] = [];
@@ -115,92 +129,127 @@ export default function RiderPage() {
   if (profileError) return <main className="page"><p className="error">{profileError}</p></main>;
   if (!profile) return <PageSkeleton />;
 
-  const initials = (profile.full_name ?? 'R').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const first = (profile.full_name ?? 'Rider').trim().split(' ')[0];
 
   return (
-    <Shell profile={profile} flush>
-      <div className="mapwrap">
-        <Map pins={pins} height={360} />
-        <div className="floating row nowrap" style={{ left: 16, top: 16, padding: '6px 16px 6px 6px', borderRadius: 999, gap: 10 }}>
-          <div className="av" style={{ width: 40, height: 40, borderRadius: '50%', background: '#0B1220', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14 }}>{initials}</div>
-          <div><div className="muted" style={{ fontSize: 12, lineHeight: 1.1 }}>Rider</div><strong>{profile.full_name ?? 'Rider'}</strong></div>
-        </div>
-        <button type="button" className={online ? 'toggle on' : 'toggle off'} aria-pressed={online} onClick={toggleOnline} style={{ position: 'absolute', right: 16, top: 16, zIndex: 500 }}>
-          {online ? 'Online' : 'Offline'}
-          <span className="knob"><i /></span>
-        </button>
-      </div>
-
-      <div className="sheet dark" style={{ minHeight: 420 }}>
-        <div className="grip" />
-        {error && <p className="error" role="alert">{error}</p>}
-
-        <h2 style={{ marginTop: 4 }}>My deliveries</h2>
-        {mine.length === 0 && <p className="muted">No active deliveries.</p>}
-        {mine.map((o) => (
-          <div key={o.id} style={{ marginBottom: 18 }}>
-            <div className="row between">
-              <span className="chip" style={{ background: '#f97316', color: '#0b1220', fontWeight: 700 }}>Order #{o.id}</span>
-              <span className="muted">{STATUS_LABEL[o.status]}</span>
-            </div>
-            <div className="route">
-              <div className="rail"><i /><b /><i className="sq" /></div>
-              <div className="grow">
-                <div className="muted">Pickup</div>
-                <div className="place">{o.pickup_label}</div>
-                <div style={{ height: 14 }} />
-                <div className="muted">Drop-off</div>
-                <div className="place">{o.drop_label}</div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div className="muted">You earn</div>
-                <div className="big-num">KES {o.fee_kes}</div>
-              </div>
-            </div>
-            <div className="chips">
-              <span className="chip">{ITEM_LABEL[o.item_type]}</span>
-              <span className="chip">{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</span>
-            </div>
-            {o.restaurant_id && <OrderItems orderId={o.id} itemsTotal={o.items_total_kes} />}
-            {o.order_kind === 'shop' && (
-              <div className="muted" style={{ whiteSpace: 'pre-wrap' }}>
-                <b>Shop at {o.shop_store}</b> · budget KES {o.shopping_budget_kes}
-                {'\n'}{o.shopping_list}
-                {'\n'}If out of stock: {o.shopping_substitution ? SUBST_LABEL[o.shopping_substitution] : 'Call me'}
-              </div>
-            )}
-            {o.order_kind === 'collect' && <p className="muted"><b>Collect parcel</b>{o.collection_details ? ` · ${o.collection_details}` : ''}</p>}
-            {o.pickup_contact_phone && <p className="muted">Pickup contact: <a href={`tel:${o.pickup_contact_phone}`} style={{ color: 'inherit' }}>{o.pickup_contact_phone}</a></p>}
-            {o.notes && <p className="muted">Note: {o.notes}</p>}
-            {addressSummary({ kind: o.drop_kind, building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit }) && <p className="muted"><b>Deliver to:</b> {addressSummary({ kind: o.drop_kind, building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit })}</p>}
-            {o.recipient_address && <p className="muted">Directions: {o.recipient_address}</p>}
-            {(o.recipient_name || o.recipient_phone) && (
-              <p className="muted">Receiver: {o.recipient_name}{o.recipient_phone && <> · <a href={`tel:${o.recipient_phone}`} style={{ color: 'inherit' }}>{o.recipient_phone}</a></>}</p>
-            )}
-            <button type="button" className="btn primary big block" style={{ marginTop: 14 }} onClick={() => advance(o)}>
-              {o.status === 'assigned' ? 'Picked up' : 'Delivered'}
-            </button>
+    <Shell profile={profile} bare>
+      <div className="rd">
+        <section className="rd-top">
+          <div className="rd-hi">
+            <span className="rd-av" aria-hidden="true">{first.charAt(0).toUpperCase()}</span>
+            <span><small>Rider</small><b>Hi, {first}</b></span>
           </div>
-        ))}
+          <button type="button" className={online ? 'rd-tg on' : 'rd-tg'} aria-pressed={online} onClick={toggleOnline}>
+            <i aria-hidden="true" />{online ? 'Online' : 'Offline'}
+          </button>
+        </section>
 
-        <h2 style={{ marginTop: 24 }}>New requests</h2>
-        {!online && <p className="muted">Go online to see new requests.</p>}
-        {online && open.length === 0 && <p className="muted">No new requests right now.</p>}
-        {online &&
-          open.map((o) => (
-            <div key={o.id} style={{ background: '#1e293b', borderRadius: 20, padding: 16, marginBottom: 12 }}>
-              <div className="row between nowrap">
-                <div className="grow">
-                  <div className="place" style={{ fontWeight: 700, fontSize: 18 }}>{o.pickup_label} to {o.drop_label}</div>
-                  <div className="muted">{ITEM_LABEL[o.item_type]} · {o.distance_km} km</div>
+        <section className="rd-sheet">
+          <div className="rd-stats">
+            <div><small>Delivered today</small><b>{done.length}</b></div>
+            <div><small>Earned today</small><b>{kes(earned)}</b></div>
+            <div><small>Active now</small><b>{mine.length}</b></div>
+          </div>
+
+          <div className="rd-map"><Map pins={pins} height={220} /></div>
+
+          {error && <p className="error rd-err" role="alert">{error}</p>}
+
+          <div className="rd-seg" role="tablist" aria-label="Jobs">
+            <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My deliveries{mine.length > 0 && <em>{mine.length}</em>}</button>
+            <button type="button" role="tab" aria-selected={tab === 'new'} className={tab === 'new' ? 'on' : ''} onClick={() => setTab('new')}>New requests{online && open.length > 0 && <em>{open.length}</em>}</button>
+          </div>
+
+          {tab === 'mine' && (
+            <>
+              {mine.length === 0 && (
+                <div className="rd-empty">
+                  <b>No active deliveries</b>
+                  <span>{online ? 'Accept a request to start earning.' : 'Go online to receive requests.'}</span>
+                  {!online && <button type="button" className="btn primary" onClick={toggleOnline}>Go online</button>}
+                  {online && open.length > 0 && <button type="button" className="btn primary" onClick={() => setTab('new')}>See {open.length} new request{open.length > 1 ? 's' : ''}</button>}
                 </div>
-                <div className="big-num">KES {o.fee_kes}</div>
-              </div>
-              <div className="row nowrap" style={{ marginTop: 12 }}>
-                <button type="button" className="btn primary block" onClick={() => accept(o.id)}>Accept delivery</button>
-              </div>
-            </div>
-          ))}
+              )}
+              {mine.map((o) => {
+                const goingToPickup = o.status === 'assigned';
+                const target = goingToPickup ? { lat: o.pickup_lat, lng: o.pickup_lng } : { lat: o.drop_lat, lng: o.drop_lng };
+                const addr = addressSummary({ kind: o.drop_kind, building: o.drop_building, floor: o.drop_floor, unit: o.drop_unit });
+                const phone = goingToPickup ? o.pickup_contact_phone : o.recipient_phone;
+                return (
+                  <article key={o.id} className="rd-job">
+                    <header>
+                      <span className="rd-no">Order #{o.id}</span>
+                      <span className={`badge ${o.status}`}>{STATUS_LABEL[o.status]}</span>
+                    </header>
+                    <div className="rd-route">
+                      <span className="rd-rail"><i /><b /><i className="sq" /></span>
+                      <span className="rd-stops">
+                        <span><small>Pickup</small><b>{o.pickup_label}</b></span>
+                        <span><small>Drop-off</small><b>{o.drop_label}</b></span>
+                      </span>
+                      <span className="rd-fee"><small>You earn</small><b>{kes(o.fee_kes)}</b></span>
+                    </div>
+                    <div className="rd-chips">
+                      <span>{ITEM_LABEL[o.item_type]}</span>
+                      <span>{o.payment_method === 'mpesa' ? 'M-Pesa' : 'Cash'} on delivery</span>
+                      {o.distance_km != null && <span>{o.distance_km} km</span>}
+                    </div>
+                    {(o.restaurant_id || o.order_kind !== 'send' || o.notes || addr || o.recipient_address || o.recipient_name || o.pickup_contact_phone) && (
+                      <div className="rd-info">
+                        {o.restaurant_id && <OrderItems orderId={o.id} itemsTotal={o.items_total_kes} />}
+                        {o.order_kind === 'shop' && (
+                          <p><b>Shop at {o.shop_store}</b> · budget {kes(o.shopping_budget_kes)}<br /><span style={{ whiteSpace: 'pre-wrap' }}>{o.shopping_list}</span><br />If out of stock: {o.shopping_substitution ? SUBST_LABEL[o.shopping_substitution] : 'Call me'}</p>
+                        )}
+                        {o.order_kind === 'collect' && <p><b>Collect parcel</b>{o.collection_details ? ` · ${o.collection_details}` : ''}</p>}
+                        {o.pickup_contact_phone && <p>Pickup contact: <a href={`tel:${o.pickup_contact_phone}`}>{o.pickup_contact_phone}</a></p>}
+                        {addr && <p><b>Deliver to:</b> {addr}</p>}
+                        {o.recipient_address && <p>Directions: {o.recipient_address}</p>}
+                        {(o.recipient_name || o.recipient_phone) && <p>Receiver: {o.recipient_name}{o.recipient_phone && <> · <a href={`tel:${o.recipient_phone}`}>{o.recipient_phone}</a></>}</p>}
+                        {o.notes && <p>Note: {o.notes}</p>}
+                      </div>
+                    )}
+                    <div className="rd-acts">
+                      <a className="btn" href={`https://www.google.com/maps/dir/?api=1&destination=${target.lat},${target.lng}`} target="_blank" rel="noreferrer"><Nav /> Navigate</a>
+                      {phone && <a className="btn" href={`tel:${phone}`}><Phone /> Call</a>}
+                    </div>
+                    <button type="button" className="btn primary big block" onClick={() => advance(o)}>
+                      {goingToPickup ? 'Picked up' : 'Delivered'}
+                    </button>
+                  </article>
+                );
+              })}
+            </>
+          )}
+
+          {tab === 'new' && (
+            <>
+              {!online && (
+                <div className="rd-empty">
+                  <b>You are offline</b>
+                  <span>Go online to see new requests.</span>
+                  <button type="button" className="btn primary" onClick={toggleOnline}>Go online</button>
+                </div>
+              )}
+              {online && open.length === 0 && <div className="rd-empty"><b>No new requests</b><span>New jobs show up here as soon as they come in.</span></div>}
+              {online && open.map((o) => (
+                <article key={o.id} className="rd-job rd-req">
+                  <header>
+                    <span className="rd-no">{ITEM_LABEL[o.item_type]}{o.distance_km != null && <> · {o.distance_km} km</>}</span>
+                    <b className="rd-big">{kes(o.fee_kes)}</b>
+                  </header>
+                  <div className="rd-route">
+                    <span className="rd-rail"><i /><b /><i className="sq" /></span>
+                    <span className="rd-stops">
+                      <span><small>Pickup</small><b>{o.pickup_label}</b></span>
+                      <span><small>Drop-off</small><b>{o.drop_label}</b></span>
+                    </span>
+                  </div>
+                  <button type="button" className="btn primary big block" onClick={() => accept(o.id)}>Accept delivery</button>
+                </article>
+              ))}
+            </>
+          )}
+        </section>
       </div>
     </Shell>
   );

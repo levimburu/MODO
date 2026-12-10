@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
 import InstallApp from '@/components/InstallApp';
-import { RICard, RIChevron, RIHelp, RIOrders, RIUser } from '@/components/RowIcons';
+import { RICard, RIChevron, RIHelp, RILogout, RIOrders, RIUser } from '@/components/RowIcons';
 import PageSkeleton from '@/components/Skeleton';
 
 const ROLE_LABEL = { customer: 'Customer', rider: 'Rider', dispatcher: 'Dispatcher' } as const;
@@ -26,21 +26,48 @@ export default function AccountPage() {
   const initial = (profile.full_name ?? 'M').trim().charAt(0).toUpperCase();
   const name = profile.full_name ?? 'MODO user';
 
+  if (profile.role === 'rider') {
+    return (
+      <Shell profile={profile} bare>
+        <div className="pf">
+          <section className="pf-top">
+            <div className="pf-me">
+              <span className="pf-av" aria-hidden="true">{initial}</span>
+              <span className="pf-who">
+                <b>{name}</b>
+                <small>Rider · {profile.phone ?? 'No phone number yet'}</small>
+              </span>
+            </div>
+          </section>
+          <section className="pf-sheet">
+            <h1>Profile</h1>
+            <Link href="/rider" className="pf-row"><span className="pf-ic"><RIOrders /></span><b>My deliveries</b><RIChevron /></Link>
+            <div className="pf-row static"><span className="pf-ic"><RIUser /></span><b>Status</b><span className="pf-val">{profile.is_online ? 'Online' : 'Offline'}</span></div>
+            <InstallApp />
+            <button type="button" className="pf-row" onClick={signOut}><span className="pf-ic"><RILogout /></span><b>Sign out</b></button>
+            <p className="pf-ver">MODO Deliveries · Kitale</p>
+          </section>
+        </div>
+      </Shell>
+    );
+  }
+
   if (profile.role !== 'customer') {
     return (
-      <Shell profile={profile}>
-        <h1>Profile</h1>
-        <div className="card">
-          <div className="row">
-            <div className="avatar" style={{ width: 56, height: 56, fontSize: 22 }}>{initial}</div>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 18 }}>{name}</div>
-              <div className="muted">{ROLE_LABEL[profile.role]}</div>
+      <Shell profile={profile} wide>
+        <div className="dp-acct">
+          <h1>Account</h1>
+          <div className="dp-card">
+            <div className="row">
+              <div className="avatar" style={{ width: 56, height: 56, fontSize: 22 }}>{initial}</div>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 18 }}>{name}</div>
+                <div className="muted">{ROLE_LABEL[profile.role]}{profile.phone ? ` · ${profile.phone}` : ''}</div>
+              </div>
             </div>
           </div>
-          {profile.phone && <p className="muted" style={{ marginBottom: 0 }}>Phone: {profile.phone}</p>}
+          <button type="button" className="btn block" onClick={signOut}>Sign out</button>
         </div>
-        <button type="button" className="btn block" onClick={signOut}>Sign out</button>
       </Shell>
     );
   }
