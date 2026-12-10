@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
-import { KITALE_CENTER, PLACES, Place } from '@/lib/places';
+import { ALL_PLACES, KITALE_CENTER, PICKUP_POINTS, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee } from '@/lib/fee';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
 import Shell from '@/components/Shell';
@@ -201,9 +201,14 @@ export default function RequestPage() {
         {locating === t ? 'Finding you…' : 'Use my current location'}
       </button>
       <label htmlFor={`sel-${t}`}>Or pick a place</label>
-      <select id={`sel-${t}`} value={value && PLACES.some((p) => p.label === value.label) ? value.label : ''} onChange={(e) => set(PLACES.find((p) => p.label === e.target.value) ?? null)}>
+      <select id={`sel-${t}`} value={value && ALL_PLACES.some((p) => p.label === value.label) ? value.label : ''} onChange={(e) => set(ALL_PLACES.find((p) => p.label === e.target.value) ?? null)}>
         <option value="">{value ? value.label : 'Choose a place'}</option>
-        {PLACES.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
+        <optgroup label="Around Kitale">
+          {PLACES.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
+        </optgroup>
+        <optgroup label="Parcel pickup points">
+          {PICKUP_POINTS.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
+        </optgroup>
       </select>
       <p className="co-hint">You can also tap the map above to drop a pin.</p>
       {locError && <p className="error" role="alert">{locError}</p>}
