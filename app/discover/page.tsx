@@ -36,7 +36,7 @@ const Magnifier = () => (
 function Card({ r }: { r: Restaurant }) {
   const body = (
     <>
-      <RestAvatar name={r.name} size={78} logoUrl={r.logo_url} />
+      <RestAvatar name={r.name} size={62} logoUrl={r.logo_url} />
       <span className="dc-txt">
         <b>{r.name}</b>
         {r.is_active ? (

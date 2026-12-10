@@ -1,5 +1,5 @@
 type P = { size?: number };
-const S = ({ size = 26, children }: P & { children: React.ReactNode }) => (
+const S = ({ size = 22, children }: P & { children: React.ReactNode }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 export const RIOrders = (p: P) => <S {...p}><path d="M8 8h10l1 12H7z" /><path d="M10.500 8V6.500a2.500 2.500 0 0 1 5 0V8M4 10l2-1v10" /></S>;

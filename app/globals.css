@@ -539,3 +539,162 @@ td select { min-width: 140px; }
 .mo-st.delivered { background: #dcfce7; color: #166534; }
 .mo-st.cancelled { background: #f1f5f9; color: #475569; }
 .pf-row b { white-space: nowrap; } .pf-pill { white-space: nowrap; padding: 10px 14px; font-size: 15px; }
+
+/* ===== Compact sizing pass: sized for ~370px phones (overrides earlier blocks) ===== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-size: 15px; }
+h1 { font-size: 24px; } h2 { font-size: 18px; } h3 { font-size: 15px; }
+label { font-size: 13px; margin: 10px 0 5px; }
+input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px; }
+.btn { min-height: 44px; font-size: 15px; }
+.btn.small { min-height: 36px; font-size: 13px; padding: 0 14px; }
+
+/* tab bar */
+.tabbar { padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
+.tab { min-width: 70px; min-height: 52px; font-size: 12px; gap: 2px; }
+.tab .ic { width: 46px; height: 28px; }
+.tab .ic svg { width: 22px; height: 22px; }
+.bare.withtabs, .page.withtabs { padding-bottom: 84px; }
+
+/* home */
+.gv-top { padding-bottom: 50px; }
+.gv-pill { font-size: 14px; padding: 0 14px; min-height: 38px; }
+.gv-cats { margin-top: 16px; }
+.gv-r1 { gap: 16px; } .gv-r2 { gap: 12px; margin-top: 18px; }
+.gv-b { width: min(28vw, 116px); }
+.gv-b.big { width: min(31vw, 128px); }
+.gv-r2 .gv-b { width: min(23vw, 92px); }
+.gv-lbl { font-size: 12.5px; min-height: 26px; padding: 0 11px; bottom: -10px; border-width: 2px; }
+.gv-blob { border-width: 2.5px; }
+.gv-wave { height: 34px; }
+.gv-promo.big { min-height: 150px; border-radius: 18px; }
+.gv-promo.big .gv-promo-t { padding: 14px 0 14px 14px; gap: 6px; }
+.gv-promo.big strong { font-size: 16px; }
+.gv-promo-t small { font-size: 12px; }
+.gv-promo.big .gv-promo-img { min-height: 150px; border-radius: 0 18px 18px 0; }
+.gv-cta { font-size: 13px; padding: 8px 14px; }
+.gv-tag { font-size: 11px; }
+.gv-h { font-size: 16px; margin: 18px 2px 8px; }
+.hm-live .big-num { font-size: 15px; }
+
+/* discover */
+.dc-top { height: 212px; }
+.dc-loc { font-size: 14px; padding: 10px 16px; gap: 6px; }
+.dc-loc svg { width: 18px; height: 18px; }
+.dc-blob { width: 210px; height: 210px; top: 54px; right: -50px; }
+.dc-mag { width: 132px; top: 64px; right: 10px; }
+.dc-top h1 { font-size: 26px; bottom: 40px; left: 16px; letter-spacing: -0.02em; }
+.dc-search { height: 46px; padding: 0 16px; border-width: 1.5px; gap: 10px; margin: 10px 0 2px; }
+.dc-search input { font-size: 15px; }
+.dc-sec { margin-top: 18px; }
+.dc-sec h2 { font-size: 19px; letter-spacing: -0.02em; }
+.dc-sec > p { font-size: 13.5px; margin: 3px 0 12px; }
+.dc-rail { gap: 10px; }
+.dc-card { gap: 12px; padding: 10px 12px; border-radius: 14px; }
+.dc-txt { gap: 4px; }
+.dc-txt b { font-size: 16px; letter-spacing: -0.01em; }
+.dc-txt small { font-size: 13px; }
+.dc-facts { font-size: 13px; gap: 8px; }
+.dc-facts svg { width: 14px; height: 14px; }
+.dc-promo { font-size: 12px; padding: 3px 8px; border-radius: 7px; }
+.dc-tag { font-size: 11.5px; padding: 3px 8px; border-radius: 7px; }
+
+/* restaurant page */
+.rs { padding-bottom: 90px; }
+.rs-hero { height: 214px; }
+.rs-circle { width: 38px; height: 38px; }
+.rs-circle svg { width: 19px; height: 19px; }
+.rs-bar { top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; }
+.rs-id { bottom: 38px; gap: 12px; left: 14px; right: 14px; }
+.rs-id h1 { font-size: 22px; letter-spacing: -0.02em; }
+.rs-id p { font-size: 13.5px; margin-top: 2px; }
+.rs-badge { width: 16px; height: 16px; font-size: 10px; border-radius: 5px; }
+.rs-dishes { top: 46px; height: 66px; }
+.rs-d0 { width: 72px; height: 72px; right: 80px; }
+.rs-d1 { width: 84px; height: 84px; right: 0; top: -12px; }
+.rs-d2 { width: 56px; height: 56px; right: 42px; top: 16px; }
+.rs-sheet { margin-top: -22px; border-radius: 22px 22px 0 0; padding-top: 10px; }
+.rs-seg { width: 66%; margin-top: -26px; padding: 4px; }
+.rs-seg button { height: 38px; font-size: 14.5px; }
+.rs-facts { padding: 16px 10px 2px; }
+.rs-facts > div { gap: 8px; }
+.rs-fi { width: 40px; height: 40px; }
+.rs-fi svg { width: 20px; height: 20px; }
+.rs-facts b { font-size: 14.5px; }
+.rs-facts small { font-size: 12px; }
+.rs-ticket { margin: 14px 16px 4px; padding: 11px 14px; gap: 12px; }
+.rs-ticket b { font-size: 14.5px; }
+.rs-ticket small { font-size: 12px; }
+.rs-ticket-art { width: 42px; height: 42px; border-radius: 12px; }
+.rs-ticket-art svg { width: 22px; height: 22px; }
+.rs-tabs { gap: 18px; margin-top: 10px; border-bottom-width: 2px; }
+.rs-tabs button { font-size: 14.5px; padding: 12px 2px 10px; border-bottom-width: 2px; margin-bottom: -2px; }
+.rs-sec { margin-top: 20px; scroll-margin-top: 52px; }
+.rs-sh { margin-bottom: 10px; }
+.rs-sh h2 { font-size: 21px; letter-spacing: -0.02em; }
+.rs-sh p { font-size: 13px; margin-top: 2px; }
+.rs-arrow { width: 36px; height: 36px; font-size: 16px; }
+.rs-rail { gap: 10px; }
+.rs-card { width: 126px; gap: 3px; }
+.rs-card .rs-photo { width: 126px; height: 126px; padding: 10px; border-radius: 16px; }
+.rs-card b { font-size: 13.5px; }
+.rs-item { padding: 12px 0; gap: 12px; }
+.rs-item .rs-photo { width: 96px; height: 96px; padding: 9px; border-radius: 16px; }
+.rs-itxt b { font-size: 15px; }
+.rs-itxt small { font-size: 12.5px; }
+.rs-price { font-size: 14px; }
+.rs-add { width: 32px; height: 32px; font-size: 20px; right: 6px; bottom: 6px; }
+.rs-step { right: 4px; bottom: 4px; }
+.rs-step button { width: 28px; height: 28px; font-size: 17px; }
+.rs-step b { font-size: 13px; min-width: 18px; }
+.rs-cart { min-height: 48px; font-size: 15px; padding: 0 20px; }
+
+/* checkout and request */
+.co-bar h1 { font-size: 16px; }
+.co-back { width: 38px; height: 38px; }
+.co-sec { margin-top: 18px; }
+.co-sec h2 { font-size: 17px; letter-spacing: -0.01em; margin-bottom: 6px; }
+.co-row { min-height: 54px; gap: 12px; }
+.co-txt b { font-size: 14.5px; }
+.co-txt small { font-size: 12.5px; }
+.co-txt small.lbl { font-size: 14px; }
+.co-seg { margin-top: 12px; }
+
+/* profile */
+.pf-top { height: 190px; }
+.pf-help { padding: 8px 16px; font-size: 14px; }
+.pf-me { bottom: 42px; gap: 12px; }
+.pf-av { width: 58px; height: 58px; font-size: 22px; }
+.pf-who b { font-size: 21px; }
+.pf-who small { font-size: 13.5px; }
+.pf-sheet { margin-top: -22px; border-radius: 22px 22px 0 0; padding-top: 16px; }
+.pf-sheet h1 { font-size: 24px; margin-bottom: 4px; }
+.pf-row { padding: 15px 18px; gap: 14px; }
+.pf-row b { font-size: 16px; }
+.pf-ic svg { width: 22px; height: 22px; }
+.pf-pill { padding: 8px 12px; font-size: 13px; }
+.pf-ver { font-size: 13px; }
+.pf-bar { padding-bottom: 6px; }
+.pf-bar h1 { font-size: 17px; }
+.pf-back { width: 40px; height: 40px; }
+.pf-sub { font-size: 14px; margin: 12px 18px 4px; }
+.pf-info { padding: 16px 18px; font-size: 16px; gap: 14px; }
+.pf-faq summary { font-size: 15.5px; padding: 16px 30px 16px 0; }
+.pf-faq details p { font-size: 14px; }
+.pf-txt small { font-size: 12.5px; }
+
+/* orders tab */
+.mo { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 90px; }
+.mo h1 { font-size: 24px; margin: 4px 2px 12px; }
+.mo-tabs button { font-size: 15px; padding: 10px 0; border-bottom-width: 3px; }
+.mo-tabs { margin-bottom: 14px; }
+.mo-empty { padding: 22px 18px; border-radius: 18px; gap: 4px; }
+.mo-empty svg { width: 130px; height: 115px; }
+.mo-empty h2 { font-size: 19px; margin-top: 6px; }
+.mo-empty p { font-size: 14px; margin-bottom: 10px; }
+.mo-cta { font-size: 15px; padding: 13px; }
+.mo-card { padding: 12px 14px; border-radius: 14px; }
+.mo-main b { font-size: 15px; }
+.mo-main small { font-size: 12.5px; }
+.mo-st { font-size: 11.5px; padding: 3px 8px; }
+.dc-rail:not(.wide) { grid-template-rows: none; grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; }

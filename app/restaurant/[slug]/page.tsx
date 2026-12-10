@@ -162,7 +162,7 @@ export default function RestaurantPage() {
           </div>
           {rest && (
             <div className="rs-id">
-              <RestAvatar name={rest.name} size={92} logoUrl={rest.logo_url} />
+              <RestAvatar name={rest.name} size={72} logoUrl={rest.logo_url} />
               <div>
                 <h1>{rest.name}</h1>
                 <p><span className="rs-badge" aria-hidden="true">✓</span>{rest.tagline ?? rest.cuisine ?? 'Delivered by MODO riders'}</p>

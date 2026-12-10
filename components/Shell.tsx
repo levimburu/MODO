@@ -39,15 +39,15 @@ export default function Shell({ profile, children, wide, flush, bare, notabs }: 
       ? []
       : profile.role === 'customer'
       ? [
-          { href: '/orders', label: 'Home', icon: <IconHome size={26} />, on: path === '/orders' },
-          { href: '/discover', label: 'Discover', icon: <IconSearch size={26} />, on: path.startsWith('/discover') || path.startsWith('/restaurant') },
-          { href: '/my-orders', label: 'Orders', icon: <IconOrders size={26} />, on: path.startsWith('/my-orders') || path.startsWith('/track') },
-          { href: '/account', label: 'Profile', icon: <IconUser size={26} />, on: path.startsWith('/account') },
+          { href: '/orders', label: 'Home', icon: <IconHome size={22} />, on: path === '/orders' },
+          { href: '/discover', label: 'Discover', icon: <IconSearch size={22} />, on: path.startsWith('/discover') || path.startsWith('/restaurant') },
+          { href: '/my-orders', label: 'Orders', icon: <IconOrders size={22} />, on: path.startsWith('/my-orders') || path.startsWith('/track') },
+          { href: '/account', label: 'Profile', icon: <IconUser size={22} />, on: path.startsWith('/account') },
         ]
       : profile.role === 'rider'
       ? [
           { href: '/rider', label: 'Jobs', icon: <IconBox size={24} />, on: path === '/rider' },
-          { href: '/account', label: 'Profile', icon: <IconUser size={26} />, on: path.startsWith('/account') },
+          { href: '/account', label: 'Profile', icon: <IconUser size={22} />, on: path.startsWith('/account') },
         ]
       : [];
 
