@@ -4,15 +4,37 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
-import { PLACES, Place } from '@/lib/places';
+import { KITALE_CENTER, PLACES, Place } from '@/lib/places';
 import { distanceKm, estimateFee } from '@/lib/fee';
 import { ITEM_LABEL, ItemType } from '@/lib/types';
 import Shell from '@/components/Shell';
 import Map from '@/components/Map';
-import { ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
+import { IconPin, ITEM_COLOR, ITEM_ICON } from '@/components/Icons';
 import type { Pin } from '@/components/MapInner';
 
 type Target = 'pickup' | 'drop';
+
+const SERVICE_RADIUS_KM = 25;
+
+// Looks up a street or area name for a point. Falls back to null if it is slow or blocked.
+async function nameFor(lat: number, lng: number): Promise<string | null> {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${lat}&lon=${lng}`,
+      { signal: ctrl.signal, headers: { 'Accept-Language': 'en' } },
+    );
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const a = json.address ?? {};
+    const parts = [a.road ?? a.neighbourhood, a.suburb ?? a.city_district ?? a.town ?? a.city].filter(Boolean);
+    return parts.length ? `Near ${parts.join(', ')}` : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function RequestPage() {
   const router = useRouter();
@@ -25,6 +47,8 @@ export default function RequestPage() {
   const [payment, setPayment] = useState<'cash' | 'mpesa'>('mpesa');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [locating, setLocating] = useState<Target | null>(null);
+  const [locError, setLocError] = useState<string | null>(null);
 
   // Pre-fill from "Repeat" and from the type tiles on the home screen.
   useEffect(() => {
@@ -51,10 +75,43 @@ export default function RequestPage() {
   const km = pickup && drop ? distanceKm(pickup.lat, pickup.lng, drop.lat, drop.lng) : null;
   const fee = km !== null ? estimateFee(km) : null;
 
+  const outside = [pickup, drop].some((p) => p && distanceKm(p.lat, p.lng, KITALE_CENTER.lat, KITALE_CENTER.lng) > SERVICE_RADIUS_KM);
+
+  // Sets a point right away, then swaps in a street name when one is found.
+  async function placePoint(t: Target, lat: number, lng: number, fallback: string) {
+    const setter = t === 'pickup' ? setPickup : setDrop;
+    setter({ label: fallback, lat, lng });
+    const name = await nameFor(lat, lng);
+    if (name) setter((p) => (p && p.lat === lat && p.lng === lng ? { ...p, label: name } : p));
+  }
+
   function pickFromMap(lat: number, lng: number) {
-    const place = { label: 'Pin on map', lat, lng };
-    if (target === 'pickup') setPickup(place);
-    else setDrop(place);
+    setLocError(null);
+    placePoint(target, lat, lng, 'Pin on map');
+  }
+
+  function locateMe(t: Target) {
+    setLocError(null);
+    if (!('geolocation' in navigator)) {
+      setLocError('This browser cannot share your location. Tap the map instead.');
+      return;
+    }
+    setLocating(t);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(null);
+        placePoint(t, pos.coords.latitude, pos.coords.longitude, 'My location');
+      },
+      (err) => {
+        setLocating(null);
+        setLocError(
+          err.code === 1
+            ? 'Location is blocked. Allow location for this site in your browser settings, or tap the map.'
+            : 'Could not find your location. Try again, or tap the map.',
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+    );
   }
 
   async function submit(e: React.FormEvent) {
@@ -94,11 +151,18 @@ export default function RequestPage() {
       value={value && PLACES.some((p) => p.label === value.label) ? value.label : ''}
       onChange={(e) => set(PLACES.find((p) => p.label === e.target.value) ?? null)}
     >
-      <option value="">{value ? value.label : 'Choose a place or tap the map'}</option>
+      <option value="">{value ? value.label : 'Choose a place, use your location, or tap the map'}</option>
       {PLACES.map((p) => (
         <option key={p.label} value={p.label}>{p.label}</option>
       ))}
     </select>
+  );
+
+  const locateBtn = (t: Target) => (
+    <button type="button" className="btn small outline" style={{ marginTop: 8 }} onClick={() => locateMe(t)} disabled={locating !== null}>
+      <IconPin size={16} color="#c2410c" />
+      {locating === t ? 'Finding you…' : 'Use my current location'}
+    </button>
   );
 
   const types = Object.keys(ITEM_LABEL) as ItemType[];
@@ -110,11 +174,15 @@ export default function RequestPage() {
         <div className="card">
           <label htmlFor="pickup" style={{ marginTop: 0 }}>Pickup</label>
           {placeSelect(pickup, setPickup, 'pickup')}
+          {locateBtn('pickup')}
           <label htmlFor="drop">Drop-off</label>
           {placeSelect(drop, setDrop, 'drop')}
+          {locateBtn('drop')}
+          {locError && <p className="error" role="alert">{locError}</p>}
+          {outside && <p className="error" role="alert">One of these points is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
           <div className="row nowrap" style={{ margin: '14px 0 10px' }}>
-            <span className="muted grow">Set on map:</span>
-            <button type="button" className={target === 'pickup' ? 'btn small dark' : 'btn small'} onClick={() => setTarget('pickup')}>Pickup</button>
+            <span className="muted grow">Or tap the map to set:</span>
+            <button type="button" className={target === 'pickup' ? 'btn small primary' : 'btn small'} onClick={() => setTarget('pickup')}>Pickup</button>
             <button type="button" className={target === 'drop' ? 'btn small primary' : 'btn small'} onClick={() => setTarget('drop')}>Drop-off</button>
           </div>
           <div className="mapwrap round">
