@@ -11,10 +11,18 @@ import { STORES, STORE_TIME, STORE_FEE_FROM, brandStyle } from '@/lib/stores';
 import { useProfile } from '@/lib/useProfile';
 
 const DEPTS = [
-  { id: 'pantry', label: 'Supermarket', art: 'pantry' as const },
-  { id: 'produce', label: 'Fresh produce', art: 'produce' as const },
-  { id: 'drinks', label: 'Drinks', art: 'drinks' as const },
-  { id: 'home', label: 'Household', art: 'home' as const },
+  { id: 'pantry', label: 'Supermarket' },
+  { id: 'produce', label: 'Fresh produce' },
+  { id: 'drinks', label: 'Drinks' },
+  { id: 'home', label: 'Household' },
+];
+// The four category icons on the Shopping page. `dept` is what tapping one does:
+// null shows all supermarkets, a department id jumps to that shelf, 'soon' is not available yet.
+const ICONS: { key: string; label: string; src: string; dept: string | null | 'soon' }[] = [
+  { key: 'promotions', label: 'Promotions', src: '/icons/categories/promotions.png', dept: 'soon' },
+  { key: 'supermarket', label: 'Supermarket', src: '/icons/categories/supermarket.png', dept: null },
+  { key: 'alcohol', label: 'Alcohol', src: '/icons/categories/alcohol.png', dept: 'soon' },
+  { key: 'local-market', label: 'Local Market', src: '/icons/categories/local-market.png', dept: 'produce' },
 ];
 type Sort = 'rec' | 'az' | 'za';
 const SORT_LABEL: Record<Sort, string> = { rec: 'Recommended', az: 'Name A to Z', za: 'Name Z to A' };
@@ -29,6 +37,7 @@ export default function ShoppingPage() {
   const [dept, setDept] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>('rec');
   const [sheet, setSheet] = useState<null | 'cat' | 'sort'>(null);
+  const [notice, setNotice] = useState('');
   const [favs, setFavs] = useState<string[]>([]);
 
   useEffect(() => {
@@ -67,13 +76,18 @@ export default function ShoppingPage() {
         </label>
 
         <div className="gp-depts">
-          {DEPTS.map((d) => (
-            <button key={d.id} type="button" className={dept === d.id ? 'on' : ''} aria-pressed={dept === d.id} onClick={() => setDept(dept === d.id ? null : d.id)}>
-              <i><GroceryArt k={d.art} /></i>
-              {d.label}
-            </button>
-          ))}
+          {ICONS.map((d) => {
+            const on = d.dept !== 'soon' && dept === d.dept;
+            return (
+              <button key={d.key} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => { if (d.dept === 'soon') setNotice(`${d.label} is not available yet.`); else { setNotice(''); setDept(d.dept); } }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={d.src} alt="" width={64} height={64} />
+                <span>{d.label}</span>
+              </button>
+            );
+          })}
         </div>
+        {notice && <p className="gp-notice" role="status">{notice}</p>}
 
         <div className="gp-chips">
           <button type="button" className={`gp-chip${dept ? ' on' : ''}`} onClick={() => setSheet('cat')}>{deptName ?? 'Category'} <Chevron /></button>
