@@ -1022,3 +1022,27 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 /* wide brand banners: show the whole banner at its natural ratio, dark fill below */
 .rs-cover.rs-banner { background-color: #0b1220; background-size: 100% auto; background-position: top center; background-repeat: no-repeat; }
 .rs-cover.rs-banner .rs-shade { background: linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,0) 30%); }
+
+/* food page (fd-), built on the gp- header/search/chips */
+.fd-ic { width: clamp(52px, 17vw, 72px); aspect-ratio: 1 / 1; border-radius: 48% 52% 50% 50% / 50% 46% 54% 50%; background: #f1f1f1; display: grid; place-items: center; padding: 14%; }
+.fd-ic svg { width: 100%; height: 100%; }
+.fd-sec { margin-top: 26px; }
+.fd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fd-head h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.fd-head p { margin: 4px 0 0; color: #64748b; font-size: 14.5px; font-weight: 600; }
+.fd-next { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; color: #0B1220; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.fd-rail { display: flex; gap: 14px; overflow-x: auto; margin: 0 -14px; padding: 0 14px 6px; scroll-snap-type: x proximity; scroll-padding-left: 14px; scrollbar-width: none; }
+.fd-rail::-webkit-scrollbar { display: none; }
+.fd-dish { flex: 0 0 154px; display: grid; gap: 3px; color: inherit; text-decoration: none; scroll-snap-align: start; align-content: start; }
+.fd-ph { position: relative; display: block; width: 154px; height: 154px; border-radius: 18px; background: #f2f2f2; overflow: hidden; margin-bottom: 8px; }
+.fd-ph > img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; display: block; }
+.fd-lg { position: absolute; left: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: inline-flex; }
+.fd-dish small { color: #64748b; font-size: 14px; font-weight: 600; }
+.fd-dish b { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.fd-pr { font-size: 16px; font-weight: 800; margin-top: 2px; }
+.fd-tag { justify-self: start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; background: #EA580C; color: #fff; font-size: 13px; font-weight: 800; padding: 4px 8px; border-radius: 6px; }
+.fd-places { display: grid; gap: 16px; }
+.fd-place { display: block; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden; background: #fff; color: inherit; text-decoration: none; }
+.fd-pb { display: block; width: 100%; aspect-ratio: 25 / 7; background: #0b1220; overflow: hidden; }
+.fd-pb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fd .gp-chips { padding-right: 14px; }

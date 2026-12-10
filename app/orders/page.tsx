@@ -76,7 +76,7 @@ export default function OrdersPage() {
   const Cat = ({ k, cls }: { k: ItemType; cls?: string }) => {
     const Art = CAT_ART[k];
     return (
-      <Link href={k === 'food' ? '/discover' : k === 'shopping' ? '/shopping' : `/request?type=${k}`} className={`gv-b ${cls ?? ''}`}>
+      <Link href={k === 'food' ? '/food' : k === 'shopping' ? '/shopping' : `/request?type=${k}`} className={`gv-b ${cls ?? ''}`}>
         <span className="gv-ring" aria-hidden="true" />
         <span className="gv-blob"><Art /></span>
         <span className="gv-lbl">{ITEM_LABEL[k]}</span>
