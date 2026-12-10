@@ -1220,3 +1220,16 @@ input, select, textarea { min-height: 44px; font-size: 15px; border-radius: 12px
 .gv-how div { display: grid; gap: 2px; }
 .gv-how b { font-size: 15.5px; font-weight: 800; }
 .gv-how small { color: #64748b; font-size: 13.5px; line-height: 1.35; }
+
+/* home category bubbles: a slow breathing glow so they read as tappable */
+@keyframes gv-breathe { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.09); opacity: 1; } }
+@keyframes gv-glow { 0%, 100% { box-shadow: 0 10px 20px rgba(124, 45, 18, .2), 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: 0 12px 22px rgba(124, 45, 18, .24), 0 0 18px 4px rgba(255, 255, 255, .55); } }
+@keyframes gv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.gv-ring { background: rgba(255, 255, 255, .34); animation: gv-breathe 3.2s ease-in-out infinite; }
+.gv-blob { animation: gv-glow 3.2s ease-in-out infinite, gv-float 3.2s ease-in-out infinite; }
+.gv-b:nth-child(2) .gv-ring, .gv-b:nth-child(2) .gv-blob { animation-delay: .5s; }
+.gv-r2 .gv-b:nth-child(1) .gv-ring, .gv-r2 .gv-b:nth-child(1) .gv-blob { animation-delay: .9s; }
+.gv-r2 .gv-b:nth-child(2) .gv-ring, .gv-r2 .gv-b:nth-child(2) .gv-blob { animation-delay: 1.3s; }
+.gv-r2 .gv-b:nth-child(3) .gv-ring, .gv-r2 .gv-b:nth-child(3) .gv-blob { animation-delay: 1.7s; }
+.gv-b:active .gv-blob { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .gv-ring, .gv-blob { animation: none; } }
