@@ -66,6 +66,12 @@ export default function StorePage() {
   }, [cart, loaded, params?.store]);
 
   useEffect(() => {
+    if (!loaded) return;
+    const cat = new URLSearchParams(window.location.search).get('cat');
+    if (cat) setTimeout(() => document.getElementById(`cat-${cat}`)?.scrollIntoView({ block: 'start' }), 400);
+  }, [loaded]);
+
+  useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 150);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
