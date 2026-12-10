@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/lib/useProfile';
 import Shell from '@/components/Shell';
+import InstallApp from '@/components/InstallApp';
 import { RICard, RIChevron, RIHelp, RIOrders, RIUser } from '@/components/RowIcons';
 
 const ROLE_LABEL = { customer: 'Customer', rider: 'Rider', dispatcher: 'Dispatcher' } as const;
@@ -67,6 +68,7 @@ export default function AccountPage() {
           <Link href="/account/details" className="pf-row"><span className="pf-ic"><RIUser /></span><b>Account</b><RIChevron /></Link>
           <Link href="/account/payments" className="pf-row"><span className="pf-ic"><RICard /></span><b>Payments</b><RIChevron /></Link>
           <Link href="/account/faq" className="pf-row"><span className="pf-ic"><RIHelp /></span><b>FAQ</b><RIChevron /></Link>
+          <InstallApp />
           <p className="pf-ver">MODO Deliveries · Kitale</p>
         </section>
       </div>
