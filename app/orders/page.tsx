@@ -121,7 +121,7 @@ export default function OrdersPage() {
       })}
 
       <div className="sec"><h2>How MODO works</h2></div>
-      <div className="steps3">
+      <div className="hsteps">
         <div className="s3"><b>1</b><div><strong>Set the route</strong><span>Pick places or use your location.</span></div></div>
         <div className="s3"><b>2</b><div><strong>A rider accepts</strong><span>Watch them come to you on the map.</span></div></div>
         <div className="s3"><b>3</b><div><strong>Delivered</strong><span>Pay by M-Pesa or cash on arrival.</span></div></div>

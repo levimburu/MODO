@@ -49,6 +49,7 @@ export default function RequestPage() {
   const [error, setError] = useState<string | null>(null);
   const [locating, setLocating] = useState<Target | null>(null);
   const [locError, setLocError] = useState<string | null>(null);
+  const [phone, setPhone] = useState('');
 
   // Pre-fill from "Repeat" and from the type tiles on the home screen.
   useEffect(() => {
@@ -119,6 +120,15 @@ export default function RequestPage() {
     if (!pickup || !drop) return;
     setBusy(true);
     setError(null);
+    // Google sign-ups have no phone yet: save it so the rider can call.
+    if (!profile?.phone) {
+      const { error: pErr } = await supabase().from('profiles').update({ phone: phone.trim() }).eq('id', profile!.id);
+      if (pErr) {
+        setBusy(false);
+        setError(pErr.message);
+        return;
+      }
+    }
     const { data, error: err } = await supabase()
       .from('orders')
       .insert({
@@ -203,6 +213,13 @@ export default function RequestPage() {
               );
             })}
           </div>
+          {!profile.phone && (
+            <>
+              <label htmlFor="phone">Your phone number</label>
+              <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" placeholder="07XX XXX XXX" />
+              <p className="muted" style={{ margin: '6px 0 0' }}>So the rider can call you.</p>
+            </>
+          )}
           <label htmlFor="notes">Notes for the rider (optional)</label>
           <textarea id="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Gate colour, who to ask for, call on arrival" />
           <label>How will you pay?</label>
