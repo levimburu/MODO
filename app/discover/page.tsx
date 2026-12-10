@@ -25,7 +25,7 @@ const Moto = () => (
 // Original magnifier illustration for the header.
 const Magnifier = () => (
   <svg className="dc-mag" viewBox="0 0 200 220" aria-hidden="true" strokeLinejoin="round" strokeLinecap="round">
-    <path d="M118 128 l46 62 c5 7 15 8 21 3 s7 -14 2 -21 l-44 -62 z" fill="#F59E0B" stroke="#0B1220" strokeWidth="6" />
+    <path d="M118 128 l46 62 c5 7 15 8 21 3 s7 -14 2 -21 l-44 -62 z" fill="#FFEDD5" stroke="#0B1220" strokeWidth="6" />
     <circle cx="84" cy="82" r="64" fill="#E2E8F0" stroke="#0B1220" strokeWidth="7" />
     <circle cx="84" cy="82" r="50" fill="#93C5FD" stroke="#0B1220" strokeWidth="5" />
     <path d="M52 72 a36 36 0 0 1 28 -26" fill="none" stroke="#fff" strokeWidth="8" opacity=".85" />
