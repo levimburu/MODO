@@ -43,7 +43,7 @@ export default function ResetPage() {
           <form onSubmit={save}>
             <div className="lg-field">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="3" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-              <input aria-label="New password" type="password" placeholder="New password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete="new-password" />
+              <input aria-label="New password" type="password" placeholder="New password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
             </div>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="lg-main" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save Password'}</button>

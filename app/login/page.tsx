@@ -157,7 +157,7 @@ export default function LoginPage() {
           </div>
           <div className="lg-field">
             <LockIcon />
-            <input aria-label="Password" type={showPw ? 'text' : 'password'} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete={signin ? 'current-password' : 'new-password'} />
+            <input aria-label="Password" type={showPw ? 'text' : 'password'} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={signin ? undefined : 8} autoComplete={signin ? 'current-password' : 'new-password'} />
             <button type="button" className="lg-eye" onClick={() => setShowPw(!showPw)} aria-label={showPw ? 'Hide password' : 'Show password'}>
               <EyeIcon off={showPw} />
             </button>
