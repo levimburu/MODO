@@ -174,7 +174,7 @@ export default function TrackPage() {
                     <div style={{ height: 14 }} />
                     <div className="muted">Drop-off</div>
                     <div className="place">{order.drop_label}</div>
-                    {addressSummary({ building: order.drop_building, floor: order.drop_floor, unit: order.drop_unit }) && <div className="muted">{addressSummary({ building: order.drop_building, floor: order.drop_floor, unit: order.drop_unit })}</div>}
+                    {addressSummary({ kind: order.drop_kind, building: order.drop_building, floor: order.drop_floor, unit: order.drop_unit }) && <div className="muted">{addressSummary({ kind: order.drop_kind, building: order.drop_building, floor: order.drop_floor, unit: order.drop_unit })}</div>}
                   </>
                 )}
               </div>

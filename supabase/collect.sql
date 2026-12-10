@@ -9,3 +9,6 @@ alter table public.orders
 -- Fix (migration fix_restaurant_order_total_and_guard_new_columns):
 -- place_restaurant_order now totals the cart BEFORE inserting the order, because guard_order_update
 -- blocks customers from updating items_total_kes afterwards. guard_order_update also locks the new columns.
+
+-- Place type (migration orders_drop_kind): orders.drop_kind in ('house','apartment','building','pin'),
+-- p_drop_kind added to place_restaurant_order, and guard_order_update locks it.

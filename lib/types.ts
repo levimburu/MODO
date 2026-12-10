@@ -25,6 +25,7 @@ export interface Order {
   recipient_name: string | null;
   recipient_phone: string | null;
   recipient_address: string | null;
+  drop_kind: 'house' | 'apartment' | 'building' | 'pin' | null;
   drop_building: string | null;
   drop_floor: string | null;
   drop_unit: string | null;

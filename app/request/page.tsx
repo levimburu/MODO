@@ -194,6 +194,7 @@ export default function RequestPage() {
         recipient_name: collect ? null : recName.trim() || null,
         recipient_phone: collect ? null : recPhone.trim() || null,
         recipient_address: addr.directions.trim() || null,
+        drop_kind: addr.kind,
         drop_building: addr.building.trim() || null,
         drop_floor: addr.floor.trim() || null,
         drop_unit: addr.unit.trim() || null,
@@ -296,10 +297,10 @@ export default function RequestPage() {
 
           <button type="button" className="co-row" onClick={() => toggle('address')} aria-expanded={open === 'address'}>
             <span className="co-ic"><IconPin size={22} color="#0B1220" /></span>
-            <span className="co-txt"><b>Address details</b><small>{addressSummary({ building: addr.building, floor: addr.floor, unit: addr.unit }) || 'Building, floor and door number'}</small></span>
+            <span className="co-txt"><b>Address details</b><small>{addressSummary(addr) || 'House, apartment or building'}</small></span>
             <Chevron open={open === 'address'} />
           </button>
-          {open === 'address' && <AddressFields value={addr} onChange={setAddr} idPrefix="rq" />}
+          {open === 'address' && <AddressFields value={addr} onChange={setAddr} idPrefix="rq" onUseLocation={() => locateMe('drop')} />}
 
           {outside && <p className="error" role="alert">One of these places is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
 
@@ -341,7 +342,7 @@ export default function RequestPage() {
               <input id="rn" value={recName} onChange={(e) => setRecName(e.target.value)} autoComplete="off" />
               <label htmlFor="rp">Receiver&apos;s phone</label>
               <input id="rp" type="tel" value={recPhone} onChange={(e) => setRecPhone(e.target.value)} placeholder="07XX XXX XXX" autoComplete="off" />
-              <p className="co-hint">Add their building, floor and door number under Address details above.</p>
+              <p className="co-hint">Add where to find them (house, apartment or building) under Address details above.</p>
             </div>
           )}
           </>)}

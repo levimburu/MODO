@@ -137,6 +137,7 @@ export default function RestaurantCheckout() {
       p_recipient_name: '',
       p_recipient_phone: '',
       p_fulfilment: mode,
+      p_drop_kind: isPickup ? null : addr.kind,
       p_drop_building: isPickup ? null : addr.building.trim() || null,
       p_drop_floor: isPickup ? null : addr.floor.trim() || null,
       p_drop_unit: isPickup ? null : addr.unit.trim() || null,
@@ -217,7 +218,7 @@ export default function RestaurantCheckout() {
             {outside && <p className="error" role="alert">This place is more than {SERVICE_RADIUS_KM} km from Kitale town. MODO may not deliver there.</p>}
           </div>
           <h2 style={{ marginTop: 14 }}>Address details</h2>
-          <AddressFields value={addr} onChange={setAddr} idPrefix="ck" />
+          <AddressFields value={addr} onChange={setAddr} idPrefix="ck" onUseLocation={locateMe} />
         </section>
         )}
 
