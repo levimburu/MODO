@@ -51,7 +51,11 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   async function goHome(userId: string) {
-    const { data } = await supabase().from('profiles').select('role').eq('id', userId).single();
+    let { data } = await supabase().from('profiles').select('role').eq('id', userId).maybeSingle();
+    if (!data) {
+      await supabase().rpc('ensure_my_profile');
+      ({ data } = await supabase().from('profiles').select('role').eq('id', userId).maybeSingle());
+    }
     router.replace(homeFor((data?.role as Role) ?? 'customer'));
   }
 

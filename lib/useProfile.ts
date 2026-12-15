@@ -22,11 +22,18 @@ export function useProfile(allowed?: Role[]) {
           router.replace('/login');
           return;
         }
-        const { data, error: err } = await supabase()
-          .from('profiles')
-          .select('id, full_name, phone, role, is_online')
-          .eq('id', user.id)
-          .single();
+        const load = () =>
+          supabase()
+            .from('profiles')
+            .select('id, full_name, phone, role, is_online')
+            .eq('id', user.id)
+            .maybeSingle();
+        let { data, error: err } = await load();
+        if (!err && !data) {
+          // Signed in but the profile row is missing: recreate it (customer) and retry.
+          await supabase().rpc('ensure_my_profile');
+          ({ data, error: err } = await load());
+        }
         if (cancelled) return;
         if (err || !data) {
           setError(err?.message ?? 'Profile not found');
