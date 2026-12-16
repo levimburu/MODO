@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { homeFor, Profile, Role } from '@/lib/types';
 
@@ -9,6 +9,7 @@ import { homeFor, Profile, Role } from '@/lib/types';
 // and to their own home when their role is not allowed on the page.
 export function useProfile(allowed?: Role[]) {
   const router = useRouter();
+  const pathname = usePathname();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,6 +41,10 @@ export function useProfile(allowed?: Role[]) {
           return;
         }
         const p = data as Profile;
+        if (p.role === 'customer' && !p.phone && pathname !== '/welcome') {
+          router.replace('/welcome');
+          return;
+        }
         if (allowed && !allowed.includes(p.role)) {
           router.replace(homeFor(p.role));
           return;

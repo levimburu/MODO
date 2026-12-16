@@ -51,12 +51,18 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   async function goHome(userId: string) {
-    let { data } = await supabase().from('profiles').select('role').eq('id', userId).maybeSingle();
+    let { data } = await supabase().from('profiles').select('role, phone').eq('id', userId).maybeSingle();
     if (!data) {
       await supabase().rpc('ensure_my_profile');
-      ({ data } = await supabase().from('profiles').select('role').eq('id', userId).maybeSingle());
+      ({ data } = await supabase().from('profiles').select('role, phone').eq('id', userId).maybeSingle());
     }
-    router.replace(homeFor((data?.role as Role) ?? 'customer'));
+    const role = (data?.role as Role) ?? 'customer';
+    // Customers who signed up with Google have no phone number yet: ask for it first.
+    if (role === 'customer' && !data?.phone) {
+      router.replace('/welcome');
+      return;
+    }
+    router.replace(homeFor(role));
   }
 
   // Already signed in, or just back from Google/Apple: go to the right home screen.

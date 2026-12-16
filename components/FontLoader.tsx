@@ -6,7 +6,7 @@ const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap';
 
 // Loads the web fonts without blocking the page (a slow or blocked font server
-// used to leave the screen blank). Also removes the first-load splash screen.
+// used to leave the screen blank). Also hides the first-load splash screen.
 export default function FontLoader() {
   useEffect(() => {
     if (!document.querySelector('link[data-modo-font]')) {
@@ -17,7 +17,7 @@ export default function FontLoader() {
       document.head.appendChild(link);
     }
     const boot = document.getElementById('boot');
-    if (boot) boot.remove();
+    if (boot) boot.setAttribute('hidden', ''); // hide, never delete: React owns this node
   }, []);
   return null;
 }
